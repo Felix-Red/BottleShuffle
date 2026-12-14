@@ -164,31 +164,6 @@ npm run build
 
 The compiled bundle is emitted to `dist/` using relative asset paths (`./assets/...`) suitable for static web hosting and standalone packaging.
 
-## Current Implementation Status
-
-- **Task 01 — Project Setup and Architecture:** Complete.
-- **Task 02 — Design System and Reusable Components:** Complete.
-- **Task 03 — Bottle Assets and Visual Environment:** Complete.
-- **Task 04 — Puzzle Generation Engine:** Complete.
-- **Task 05 — Bottle Swapping and Match Calculation:** Complete.
-- **Task 06 — Gameplay Screen and Engine Integration:** Complete.
-- **Task 07 — Animations and Interaction Feedback:** Complete.
-- **Task 08 — Difficulty and Level Progression:** Complete.
-- **Task 09 — Production Home Screen:** Complete.
-- **Task 10 — Production Level Selection Screen:** Complete.
-- **Task 11 — Interactive Tutorial and First-Time Player Experience:** Complete.
-- **Task 12 — Victory Screen, Scoring and Achievement Feedback:** Complete.
-- **Task 13 — Production Pause Menu and Centralised Settings:** Complete.
-- **Task 14 — Sound Effects, Background Music and Haptic Feedback:** Complete.
-- **Task 15 — Progress Persistence and Save-Data Architecture:** Complete.
-- **Task 16 — Responsive Layouts and Cross-Device Optimisation:** Complete.
-- **Task 17 — Platform Integration & Readiness Lifecycle:** Complete.
-- **Task 18 — Advertising and Monetisation Integration:** Complete.
-- **Task 19 — Comprehensive Testing, Quality Assurance and Performance Optimisation:** Complete.
-- **Task 20 — Production Release & Packaging Preparation (`v1.0.0-rc.1`):** Complete (release candidate generated and internally verified; pending owner metadata values, physical mobile QA, and human playtesting).
-
-See [docs/RELEASE_REPORT.md](./docs/RELEASE_REPORT.md), [docs/RELEASE_PROCESS.md](./docs/RELEASE_PROCESS.md), [docs/CERTIFICATION_CHECKLIST.md](./docs/CERTIFICATION_CHECKLIST.md), [docs/SUBMISSION_GUIDE.md](./docs/SUBMISSION_GUIDE.md), [docs/KNOWN_LIMITATIONS.md](./docs/KNOWN_LIMITATIONS.md), [CHANGELOG.md](./CHANGELOG.md), [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md), [docs/QA_REPORT.md](./docs/QA_REPORT.md), [docs/PERFORMANCE_REPORT.md](./docs/PERFORMANCE_REPORT.md), [docs/DEFECT_REGISTER.md](./docs/DEFECT_REGISTER.md), [docs/ACCESSIBILITY_AUDIT.md](./docs/ACCESSIBILITY_AUDIT.md), [docs/QA_TEST_PLAN.md](./docs/QA_TEST_PLAN.md), [docs/MONETIZATION.md](./docs/MONETIZATION.md), [docs/ADVERTISING_TEST_REPORT.md](./docs/ADVERTISING_TEST_REPORT.md), [docs/PLATFORM_COMPLIANCE.md](./docs/PLATFORM_COMPLIANCE.md), [docs/SDK_TEST_REPORT.md](./docs/SDK_TEST_REPORT.md), [docs/RESPONSIVE_LAYOUT.md](./docs/RESPONSIVE_LAYOUT.md), [docs/PERSISTENCE.md](./docs/PERSISTENCE.md), [docs/AUDIO.md](./docs/AUDIO.md), [docs/SCORING.md](./docs/SCORING.md), [docs/VICTORY_SCREEN.md](./docs/VICTORY_SCREEN.md), [docs/SETTINGS.md](./docs/SETTINGS.md), and [docs/GAMEPLAY_LIFECYCLE.md](./docs/GAMEPLAY_LIFECYCLE.md) for system documentation.
-
 ## License
 
 Copyright © Bottle Shuffle. **All Rights Reserved (Proprietary).**
