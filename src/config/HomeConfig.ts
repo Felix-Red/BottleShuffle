@@ -1,5 +1,4 @@
 import type { BottleId } from '../core';
-import { APP_METADATA } from './appConfig';
 
 export interface HeroBottlePlacement {
   readonly bottleId: BottleId;
@@ -20,10 +19,8 @@ export interface HeroBottlePlacement {
 }
 
 export const HOME_CONFIG = {
-  publisherLabel: APP_METADATA.studioLabel,
   logoLineOne: 'BOTTLE',
   logoLineTwo: 'SHUFFLE',
-  tagline: 'Swap. Match. Master.',
   copy: {
     playLabel: 'PLAY',
     continueLabel: 'CONTINUE',

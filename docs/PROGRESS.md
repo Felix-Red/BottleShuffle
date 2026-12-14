@@ -391,3 +391,11 @@ All 20 planned engineering tasks (**Tasks 01–20**) are complete.
 
 - **Human Playtesting Pending:** Automated mathematical and blind-deduction heuristic simulations confirmed `50/50` solvability, `50/50` unique puzzles, `10/10` unique Chapter 6 configs, and reasonable time budgets (`49/50` `OK` at `3 s/swap`, Level 24 `186s` vs `180s` tight under naive probing), while flagging `13/50` tight heuristic move counts (primarily Chapter 6 mastery). Real human playtesting has **not** yet been conducted; all tuning numbers remain centralised in `src/core/levels/CampaignBalanceConfig.ts` for fast iteration.
 - **Release Package Refresh:** Because `dist/` changed with Catalogue `v2.0.0` / Save Schema `v2`, the existing `1.0.0-rc.1` ZIP archive reflects the pre-redesign build and should be re-packaged (`1.0.0-rc.2`) once human playtesting and tuning are finalised. No release has been published automatically.
+
+---
+
+## Home Screen Visual Cleanup
+
+- Removed the golden curved swap-arrow arch (`swapArcGraphics`) and decorative sparkle stars (`sparklesLayer`) from `HomeHero` (`src/game/components/home/HomeHero.ts`), preserving the 5-bottle hero composition, radial ambient glow, grounded shadows, ambient float, and playful tap bounce.
+- Removed the `"Swap. Match. Master."` tagline and `"CROWDARCADE"` publisher label from `HomeScene`, `HomeLayout`, `HomeConfig`, and `APP_METADATA`, collapsing the tagline spacing cleanly in both landscape and portrait layouts and updating `HomeLayout` unit tests and `docs/HOME_SCREEN.md`.
+- Note: Static release store metadata (`release/metadata/game-metadata.json`) and pre-generated promotional SVG/PNG assets under `release/promotional/` were intentionally left untouched as out-of-scope for the in-game Home screen edit.

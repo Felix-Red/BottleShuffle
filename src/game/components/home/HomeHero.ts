@@ -37,8 +37,8 @@ interface DecorativeBottleNode {
 
 /**
  * Expressive decorative bottle hero composition reusing existing glossy bottle assets.
- * Communicates colourful bottle swapping with subtle curved golden swap arrows, grounded
- * shadows, optional playful tap bounce, and lightweight ambient floating that respects
+ * Communicates colourful bottles with grounded shadows, subtle radial ambient glow,
+ * optional playful tap bounce, and lightweight ambient floating that respects
  * reduced-motion and browser/platform suspension. Never mutates gameplay or progression state.
  */
 export class HomeHero extends Phaser.GameObjects.Container {
@@ -51,12 +51,8 @@ export class HomeHero extends Phaser.GameObjects.Container {
   private suspended = false;
 
   private readonly haloGraphics: Phaser.GameObjects.Graphics;
-  private readonly swapArcGraphics: Phaser.GameObjects.Graphics;
   private readonly bottlesLayer: Phaser.GameObjects.Container;
-  private readonly sparklesLayer: Phaser.GameObjects.Container;
   private readonly bottleNodes: DecorativeBottleNode[] = [];
-  private readonly activeEffectTweens = new Set<Phaser.Tweens.Tween>();
-  private readonly activeEffectObjects = new Set<Phaser.GameObjects.Image>();
 
   public constructor(scene: Phaser.Scene, config: HomeHeroConfig = {}) {
     super(scene, config.x ?? 0, config.y ?? 0);
@@ -68,11 +64,9 @@ export class HomeHero extends Phaser.GameObjects.Container {
     this.simplified = config.simplified ?? false;
 
     this.haloGraphics = scene.add.graphics();
-    this.swapArcGraphics = scene.add.graphics();
     this.bottlesLayer = scene.add.container(0, 0);
-    this.sparklesLayer = scene.add.container(0, 0);
 
-    this.add([this.haloGraphics, this.bottlesLayer, this.swapArcGraphics, this.sparklesLayer]);
+    this.add([this.haloGraphics, this.bottlesLayer]);
 
     this.buildBottleNodes();
     this.layoutHero();
@@ -247,61 +241,6 @@ export class HomeHero extends Phaser.GameObjects.Container {
     this.haloGraphics.fillStyle(hexToNumber(Colors.Brand.Secondary), 0.08);
     this.haloGraphics.fillCircle(0, -this.heroHeight * 0.08, glowR * 0.62);
 
-    // Subtle curved swap-arrow accent suggesting the core swapping mechanic
-    this.swapArcGraphics.clear();
-    if (!this.simplified) {
-      const arcSpan = Math.min(this.heroWidth * 0.3, baseBottleW * 2.05);
-      const arcRadius = arcSpan * 0.62;
-      const arcCenterY = baselineY - baseBottleH * 1.24 + arcRadius;
-      this.swapArcGraphics.lineStyle(3, hexToNumber(Colors.Brand.Secondary), 0.76);
-      this.swapArcGraphics.beginPath();
-      this.swapArcGraphics.arc(0, arcCenterY, arcRadius, Math.PI * 1.2, Math.PI * 1.8, false);
-      this.swapArcGraphics.strokePath();
-
-      // Right arrowhead
-      const rightX = Math.cos(Math.PI * 1.8) * arcRadius;
-      const rightY = arcCenterY + Math.sin(Math.PI * 1.8) * arcRadius;
-      this.swapArcGraphics.fillStyle(hexToNumber(Colors.Brand.Secondary), 0.88);
-      this.swapArcGraphics.fillTriangle(
-        rightX + 5,
-        rightY + 2,
-        rightX - 7,
-        rightY - 6,
-        rightX - 5,
-        rightY + 7,
-      );
-
-      // Left arrowhead
-      const leftX = Math.cos(Math.PI * 1.2) * arcRadius;
-      const leftY = arcCenterY + Math.sin(Math.PI * 1.2) * arcRadius;
-      this.swapArcGraphics.fillTriangle(
-        leftX - 5,
-        leftY + 2,
-        leftX + 7,
-        leftY - 6,
-        leftX + 5,
-        leftY + 7,
-      );
-    }
-
-    // Restrained static decorative sparkles
-    this.sparklesLayer.removeAll(true);
-    if (!this.simplified && this.scene.textures.exists(EFFECT_TEXTURE_KEYS.SPARKLE)) {
-      const sparkleSpots = [
-        { x: -this.heroWidth * 0.34, y: -this.heroHeight * 0.34, scale: 0.42, alpha: 0.65 },
-        { x: this.heroWidth * 0.35, y: -this.heroHeight * 0.28, scale: 0.36, alpha: 0.55 },
-        { x: 0, y: -this.heroHeight * 0.48, scale: 0.32, alpha: 0.5 },
-      ];
-      for (const spot of sparkleSpots) {
-        const sp = this.scene.add
-          .image(spot.x, spot.y, EFFECT_TEXTURE_KEYS.SPARKLE)
-          .setTint(hexToNumber(Colors.Brand.Secondary))
-          .setScale(spot.scale)
-          .setAlpha(spot.alpha);
-        this.sparklesLayer.add(sp);
-      }
-    }
-
     for (const node of this.bottleNodes) {
       const w = Math.round(baseBottleW * node.placement.scale);
       const h = Math.round(baseBottleH * node.placement.scale);
@@ -350,39 +289,6 @@ export class HomeHero extends Phaser.GameObjects.Container {
         node.tapTween = undefined;
       },
     });
-
-    // Subtle single sparkle pop above tapped decorative bottle
-    if (this.scene.textures.exists(EFFECT_TEXTURE_KEYS.SPARKLE)) {
-      const sp = this.scene.add
-        .image(
-          node.baseX,
-          node.baseY - node.bottleImage.displayHeight * 0.92,
-          EFFECT_TEXTURE_KEYS.SPARKLE,
-        )
-        .setTint(hexToNumber(Colors.Brand.Secondary))
-        .setScale(0.35)
-        .setAlpha(0.9);
-      this.sparklesLayer.add(sp);
-      this.activeEffectObjects.add(sp);
-
-      const fxTween = this.scene.tweens.add({
-        targets: sp,
-        y: sp.y - 22,
-        scaleX: 0.65,
-        scaleY: 0.65,
-        alpha: 0,
-        duration: 360,
-        ease: MotionEasings.EaseOut,
-        onComplete: () => {
-          this.activeEffectTweens.delete(fxTween);
-          this.activeEffectObjects.delete(sp);
-          if (sp.active) {
-            sp.destroy();
-          }
-        },
-      });
-      this.activeEffectTweens.add(fxTween);
-    }
   }
 
   private pauseAmbientTweens(): void {
@@ -426,16 +332,6 @@ export class HomeHero extends Phaser.GameObjects.Container {
 
   public override destroy(fromScene?: boolean): void {
     this.stopAmbient();
-    for (const tween of this.activeEffectTweens) {
-      tween.stop();
-    }
-    this.activeEffectTweens.clear();
-    for (const obj of this.activeEffectObjects) {
-      if (obj.active) {
-        obj.destroy();
-      }
-    }
-    this.activeEffectObjects.clear();
     for (const node of this.bottleNodes) {
       node.bottleImage.removeAllListeners();
     }
