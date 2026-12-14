@@ -67,37 +67,6 @@ The architecture is built for fast, self-contained execution across desktop and 
 npm install
 ```
 
-### Development Commands
-
-| Command                                                                        | Description                                                  |
-| ------------------------------------------------------------------------------ | ------------------------------------------------------------ |
-| `npm run dev`                                                                  | Start the Vite development server                            |
-| `npm run typecheck`                                                            | Run strict TypeScript type checking (`tsc --noEmit`)         |
-| `npm run lint`                                                                 | Run ESLint across the codebase                               |
-| `npm run lint:fix`                                                             | Automatically fix fixable ESLint issues                      |
-| `npm run format`                                                               | Format files with Prettier                                   |
-| `npm run format:check`                                                         | Verify formatting with Prettier                              |
-| `npm run test`                                                                 | Run unit & integration tests once via Vitest                 |
-| `npm run test:coverage`                                                        | Run Vitest suite with v8 line & branch coverage report       |
-| `npm run test:e2e`                                                             | Run Playwright E2E suite against served production `dist/`   |
-| `npm run test:stress`                                                          | Run 12,000-puzzle deterministic stress test                  |
-| `npm run validate:campaign`                                                    | Validate & programmatically solve all 50 campaign levels     |
-| `npm run validate:assets`                                                      | Verify all runtime assets (no missing/unused/duplicates)     |
-| `npm run analyse:bundle`                                                       | Print detailed production `dist/` category & file breakdown  |
-| `npm run verify:build`                                                         | Run production bundle compliance audit                       |
-| `npm run validate:metadata`                                                    | Validate release metadata, version sync & promo PNGs         |
-| `npm run verify:release`                                                       | Run release notice, changelog, dependency & dist audit       |
-| `npm run package:release`                                                      | Package reproducible release ZIP, SHA-256 & manifest         |
-| `npm run smoke:release`                                                        | Verify SHA-256 & smoke-test extracted release ZIP over HTTP  |
-| `npm run release:check`                                                        | Run full pre-packaging release verification gate             |
-| `npm run qa`                                                                   | Run full deterministic QA gate (lint, types, tests, build)   |
-| `npm run test:watch`                                                           | Run Vitest in watch mode                                     |
-| `npm run build`                                                                | Type-check and create a production build in `dist/`          |
-| `npm run preview`                                                              | Preview the production build locally                         |
-| `npm run puzzle:inspect -- --difficulty expert --seed demo-1`                  | Inspect a deterministically generated puzzle in development  |
-| `npm run gameplay:simulate -- --difficulty normal --seed demo --reveal-target` | Simulate a full gameplay engine session in development       |
-| `npm run levels:calibrate`                                                     | Generate and calibrate all 50 campaign levels in development |
-
 ### Playing the Current Development Build
 
 ```bash
