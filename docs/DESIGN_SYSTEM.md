@@ -117,15 +117,15 @@ Reference scale at `1280 × 720` (`src/design-system/tokens/Typography.ts`):
 
 All components are exported from `src/design-system/index.ts`:
 
-| Category       | Components                                                                                                                                                                                                                       |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Buttons**    | `PrimaryButton`, `SecondaryButton`, `OutlineButton`, `TextButton`, `IconButton` (shared logic in `BaseButton`)                                                                                                                   |
-| **Cards**      | `GameCard`, `LevelCard` (extended in Task 10 with visible locked numbers, `onLockedSelect`, recommended play icon & subtle pulse, orthogonal `selected`/`focused` outlines, `setCardSize`, and optional `showStars`), `StatCard` |
-| **Icons**      | `IconGraphic` (`back`, `next`, `close`, `play`, `pause`, `restart`, `settings`, `sound`, `mute`, `lock`, `check`, `star`, `trophy`, `clock`, `moves`, `info`, `warning`, `error`, `plus`, `minus`, `sparkles`, `grid`)           |
-| **Indicators** | `ProgressBar`, `MatchCounter`, `StarRating`, `LoadingIndicator`                                                                                                                                                                  |
-| **Controls**   | `ToggleSwitch`                                                                                                                                                                                                                   |
-| **Overlays**   | `Modal`, `ConfirmDialog`, `Toast`                                                                                                                                                                                                |
-| **Layout**     | `GameHeader`, `GamePanel`                                                                                                                                                                                                        |
+| Category       | Components                                                                                                                                                                                                             |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Buttons**    | `PrimaryButton`, `SecondaryButton`, `OutlineButton`, `TextButton`, `IconButton` (shared logic in `BaseButton`)                                                                                                         |
+| **Cards**      | `GameCard`, `LevelCard` (visible locked numbers, `onLockedSelect`, recommended play icon & subtle pulse, orthogonal `selected`/`focused` outlines, `setCardSize`, and clean completion badge), `StatCard`              |
+| **Icons**      | `IconGraphic` (`back`, `next`, `close`, `play`, `pause`, `restart`, `settings`, `sound`, `mute`, `lock`, `check`, `star`, `trophy`, `clock`, `moves`, `info`, `warning`, `error`, `plus`, `minus`, `sparkles`, `grid`) |
+| **Indicators** | `ProgressBar`, `MatchCounter`, `LoadingIndicator`                                                                                                                                                                      |
+| **Controls**   | `ToggleSwitch`                                                                                                                                                                                                         |
+| **Overlays**   | `Modal`, `ConfirmDialog`, `Toast`                                                                                                                                                                                      |
+| **Layout**     | `GameHeader`, `GamePanel`                                                                                                                                                                                              |
 
 ### Example: Buttons
 
@@ -210,10 +210,9 @@ dialog.open();
 - **Reduced motion:** Supported across buttons, indicators, switches, modals, and toasts via `GameTheme.reducedMotion`.
 - **Known canvas limitations:** Because Phaser renders to a single `<canvas>` element, native browser screen readers and DOM Tab focus traversal cannot inspect individual canvas controls automatically. Focus ring styling (`setFocused(true)`) is implemented on buttons so keyboard navigation and optional DOM accessibility overlays can be wired in a future pass.
 
-## Task 12 Additions — `StarRating` & `LevelCard` Star Display
+## Star Rating Removal Update
 
-- `StarRating` renders filled stars with a subtle shadow and bright rim, and unearned stars with a crisp 5-point hollow outline so star ratings remain legible without relying solely on colour.
-- `StarRating.playSequentialReveal()` supports reduced-motion-aware sequential Victory reveals with per-star callback hooks for sparkle bursts.
+- Removed `StarRating` and star display options from `LevelCard`; completed cards now display a clean corner green checkmark badge when constraint metadata is present (or a centred checkmark when no metadata is shown).
 - `LevelCard.setShowStars()` toggles star display cleanly for completed levels with recorded ratings while keeping locked, unlocked, and legacy records uncluttered.
 
 ## Task 13 Additions — Destructive Confirmations & Settings Controls

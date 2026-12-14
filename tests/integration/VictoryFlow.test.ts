@@ -11,7 +11,7 @@ import { TutorialController } from '../../src/game/tutorial/TutorialController';
 
 /**
  * Helper solving a GameplayController's current puzzle via legitimate user taps,
- * optionally adding extra redundant swaps beforehand to hit specific star ratings.
+ * optionally adding extra redundant swaps beforehand to hit specific performance tiers.
  */
 function solveGameplayController(
   controller: GameplayController,
@@ -24,7 +24,7 @@ function solveGameplayController(
     controller.completeSwapTransition();
   };
 
-  // Optional redundant back-and-forth swaps to test 2-star / 1-star outcomes
+  // Optional redundant back-and-forth swaps to test great / solved outcomes
   for (let e = 0; e < extraSwaps; e += 1) {
     if (controller.getViewState().status === 'completed') {
       break;
@@ -79,7 +79,6 @@ describe('VictoryFlow end-to-end integration journeys', () => {
           moveCount: 2,
           elapsedMs: 9000,
           score: 1000,
-          starRating: 3,
           scoringPolicyVersion: 1,
         });
       }
@@ -87,7 +86,7 @@ describe('VictoryFlow end-to-end integration journeys', () => {
 
     const levelPuzzle = generateLevelPuzzle(levelDef);
 
-    // Journey 1: First completion with many extra moves -> 1 star
+    // Journey 1: First completion with many extra moves -> solved tier
     const gc1 = new GameplayController({
       sceneData: { mode: 'campaign', levelId: levelDef.id },
       progressionController: progression,
@@ -98,14 +97,15 @@ describe('VictoryFlow end-to-end integration journeys', () => {
     const view1 = gc1.getViewState();
     expect(view1.status).toBe('completed');
     expect(view1.victory).not.toBeNull();
-    expect(view1.victory?.earnedStars).toBe(1);
+    expect(view1.victory?.performanceTier).toBe('solved');
+    expect(view1.victory?.title).toBe('Puzzle Solved!');
     expect(view1.victory?.personalBestBadge?.headline).toBe('First Completion');
     expect(view1.victory?.unlockedLevel?.levelId).toBe('level-005');
     expect(progression.canPlayLevel('level-005')).toBe(true);
     const firstScore = view1.victory?.totalScore ?? 0;
     gc1.dispose();
 
-    // Journey 2: Improved optimal replay -> 3 stars, Optimal Solution, upgrades PB
+    // Journey 2: Improved optimal replay -> perfect tier, Optimal Solution, upgrades PB
     const gc2 = new GameplayController({
       sceneData: { mode: 'campaign', levelId: levelDef.id },
       progressionController: progression,
@@ -114,17 +114,16 @@ describe('VictoryFlow end-to-end integration journeys', () => {
     solveGameplayController(gc2, levelPuzzle.targetSequence, 0);
 
     const view2 = gc2.getViewState();
-    expect(view2.victory?.earnedStars).toBe(3);
+    expect(view2.victory?.performanceTier).toBe('perfect');
+    expect(view2.victory?.title).toBe('Perfect Shuffle!');
     expect(view2.victory?.isOptimalSolution).toBe(true);
     expect(view2.victory?.totalScore).toBeGreaterThan(firstScore);
-    expect(view2.victory?.personalBestComparison?.improvedStars).toBe(true);
     expect(view2.victory?.personalBestComparison?.improvedScore).toBe(true);
-    expect(progression.getCompletionRecord(levelDef.id)?.bestStarRating).toBe(3);
     expect(progression.getCompletionRecord(levelDef.id)?.bestScore).toBe(view2.victory?.totalScore);
     const bestScore = view2.victory?.totalScore ?? 0;
     gc2.dispose();
 
-    // Journey 3: Weaker replay -> 1 star, preserves 3★ best score/rating, increments completionCount
+    // Journey 3: Weaker replay -> solved tier, preserves best score, increments completionCount
     const gc3 = new GameplayController({
       sceneData: { mode: 'campaign', levelId: levelDef.id },
       progressionController: progression,
@@ -133,16 +132,14 @@ describe('VictoryFlow end-to-end integration journeys', () => {
     solveGameplayController(gc3, levelPuzzle.targetSequence, 5);
 
     const view3 = gc3.getViewState();
-    expect(view3.victory?.earnedStars).toBe(1);
+    expect(view3.victory?.performanceTier).toBe('solved');
     expect(view3.victory?.personalBestComparison?.improvedScore).toBe(false);
-    expect(view3.victory?.personalBestComparison?.improvedStars).toBe(false);
-    expect(progression.getCompletionRecord(levelDef.id)?.bestStarRating).toBe(3);
     expect(progression.getCompletionRecord(levelDef.id)?.bestScore).toBe(bestScore);
     expect(progression.getCompletionRecord(levelDef.id)?.completionCount).toBe(3);
     gc3.dispose();
   });
 
-  it('Journey 4: Chapter completion produces chapter star summary and next chapter unlock preview', () => {
+  it('Journey 4: Chapter completion produces chapter completion milestone and next chapter unlock preview', () => {
     const progression = new ProgressionController(catalog);
     for (let n = 1; n <= 7; n += 1) {
       const id = `level-00${String(n)}`;
@@ -154,7 +151,6 @@ describe('VictoryFlow end-to-end integration journeys', () => {
           moveCount: 2,
           elapsedMs: 10000,
           score: 1000,
-          starRating: 3,
           scoringPolicyVersion: 1,
         });
       }
@@ -177,8 +173,6 @@ describe('VictoryFlow end-to-end integration journeys', () => {
     const victory = gc.getViewState().victory;
     expect(victory?.chapterCompletion).not.toBeNull();
     expect(victory?.chapterCompletion?.chapterId).toBe('chapter-01');
-    expect(victory?.chapterCompletion?.earnedStars).toBe(24);
-    expect(victory?.chapterCompletion?.maxStars).toBe(24);
     expect(victory?.chapterCompletion?.nextChapterName).toBe(
       catalog.getChapterById('chapter-02')?.displayName,
     );
@@ -203,7 +197,6 @@ describe('VictoryFlow end-to-end integration journeys', () => {
           moveCount: 3,
           elapsedMs: 15000,
           score: 1500,
-          starRating: 3,
           scoringPolicyVersion: 1,
         });
       }
@@ -228,13 +221,11 @@ describe('VictoryFlow end-to-end integration journeys', () => {
     expect(victory?.primaryActionKind).toBe('view_levels');
     expect(victory?.campaignCompletion?.completedLevels).toBe(50);
     expect(victory?.campaignCompletion?.totalLevels).toBe(50);
-    expect(victory?.campaignCompletion?.totalEarnedStars).toBe(150);
-    expect(victory?.campaignCompletion?.maxAvailableStars).toBe(150);
-    expect(victory?.campaignCompletion?.isPerfectCampaign).toBe(true);
+    expect(victory?.campaignCompletion?.totalBestScore).toBeGreaterThan(0);
     gc.dispose();
   });
 
-  it('Journey 6: Practice mode produces score and stars while keeping campaign progression untouched', () => {
+  it('Journey 6: Practice mode produces score and performance tier while keeping campaign progression untouched', () => {
     const progression = new ProgressionController(catalog);
     const seed = 'practice-victory-seed-7';
     const puzzle = generatePuzzle({ difficulty: 'normal', seed });
@@ -249,7 +240,8 @@ describe('VictoryFlow end-to-end integration journeys', () => {
     const victory = gc.getViewState().victory;
     expect(victory).not.toBeNull();
     expect(victory?.mode).toBe('practice');
-    expect(victory?.earnedStars).toBe(3);
+    expect(victory?.performanceTier).toBe('perfect');
+    expect(victory?.title).toBe('Perfect Shuffle!');
     expect(victory?.totalScore).toBe(1500);
     expect(victory?.primaryActionKind).toBe('new_puzzle');
     expect(victory?.personalBestBadge).toBeNull();
@@ -257,7 +249,7 @@ describe('VictoryFlow end-to-end integration journeys', () => {
 
     // Campaign progression remains completely untouched
     expect(progression.getCampaignProgress().completedLevels).toBe(0);
-    expect(progression.getCampaignAchievementSummary().totalEarnedStars).toBe(0);
+    expect(progression.getCampaignAchievementSummary().totalBestScore).toBe(0);
     expect(progression.canPlayLevel('level-002')).toBe(false);
     gc.dispose();
   });
@@ -293,7 +285,6 @@ describe('VictoryFlow end-to-end integration journeys', () => {
     }
 
     expect(progression.getCampaignProgress().completedLevels).toBe(0);
-    expect(progression.getCampaignAchievementSummary().totalEarnedStars).toBe(0);
     expect(progression.getCampaignAchievementSummary().totalBestScore).toBe(0);
     tutorial.dispose();
   });

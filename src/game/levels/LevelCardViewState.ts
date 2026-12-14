@@ -1,4 +1,4 @@
-import type { ChallengeMode, EarnedStarRating, LevelId, LevelStatus } from '../../core';
+import type { ChallengeMode, LevelId, LevelStatus } from '../../core';
 
 /**
  * Public presentation model for a single campaign level card.
@@ -20,7 +20,6 @@ export interface LevelCardViewState {
   readonly completionCount: number;
   readonly bestMoveCount: number | null;
   readonly bestElapsedMs: number | null;
-  readonly bestStarRating: EarnedStarRating | null;
   readonly bestScore: number | null;
   readonly prerequisiteLevelNumber: number | null;
   readonly shouldAnimateUnlock: boolean;

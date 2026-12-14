@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   calculateMoveEfficiency,
+  calculatePerformanceTier,
   calculateScoreBreakdown,
-  calculateStarRating,
   createAttemptResult,
   DEFAULT_SCORING_CONFIG,
   formatEfficiencyPercentage,
@@ -37,37 +37,37 @@ describe('EfficiencyCalculator', () => {
   });
 });
 
-describe('StarRatingCalculator', () => {
-  it('awards 3 stars for optimal and minSwaps + 1, 2 stars up to minSwaps * 2, and 1 star above', () => {
-    // minSwaps = 4: 3★ => 4,5 | 2★ => 6,7,8 | 1★ => 9+
-    expect(calculateStarRating(4, 4)).toBe(3);
-    expect(calculateStarRating(4, 5)).toBe(3);
-    expect(calculateStarRating(4, 6)).toBe(2);
-    expect(calculateStarRating(4, 7)).toBe(2);
-    expect(calculateStarRating(4, 8)).toBe(2);
-    expect(calculateStarRating(4, 9)).toBe(1);
-    expect(calculateStarRating(4, 25)).toBe(1);
+describe('PerformanceTier calculation', () => {
+  it('awards perfect for optimal and minSwaps + 1, great up to minSwaps * 2, and solved above', () => {
+    // minSwaps = 4: perfect => 4,5 | great => 6,7,8 | solved => 9+
+    expect(calculatePerformanceTier(4, 4)).toBe('perfect');
+    expect(calculatePerformanceTier(4, 5)).toBe('perfect');
+    expect(calculatePerformanceTier(4, 6)).toBe('great');
+    expect(calculatePerformanceTier(4, 7)).toBe('great');
+    expect(calculatePerformanceTier(4, 8)).toBe('great');
+    expect(calculatePerformanceTier(4, 9)).toBe('solved');
+    expect(calculatePerformanceTier(4, 25)).toBe('solved');
   });
 
   it('handles small-puzzle threshold overlap deterministically when minimumRequiredSwaps === 1', () => {
-    // 3★ threshold = 1 + 1 = 2; 2★ threshold = 1 * 2 = 2 -> 3★ takes precedence for 1..2, 1★ for 3+
-    expect(calculateStarRating(1, 1)).toBe(3);
-    expect(calculateStarRating(1, 2)).toBe(3);
-    expect(calculateStarRating(1, 3)).toBe(1);
-    expect(calculateStarRating(1, 5)).toBe(1);
+    // perfect threshold = 1 + 1 = 2; great threshold = 1 * 2 = 2 -> perfect takes precedence for 1..2, solved for 3+
+    expect(calculatePerformanceTier(1, 1)).toBe('perfect');
+    expect(calculatePerformanceTier(1, 2)).toBe('perfect');
+    expect(calculatePerformanceTier(1, 3)).toBe('solved');
+    expect(calculatePerformanceTier(1, 5)).toBe('solved');
   });
 
   it('handles minimumRequiredSwaps === 2 cleanly', () => {
-    // 3★ => 2,3 | 2★ => 4 | 1★ => 5+
-    expect(calculateStarRating(2, 2)).toBe(3);
-    expect(calculateStarRating(2, 3)).toBe(3);
-    expect(calculateStarRating(2, 4)).toBe(2);
-    expect(calculateStarRating(2, 5)).toBe(1);
+    // perfect => 2,3 | great => 4 | solved => 5+
+    expect(calculatePerformanceTier(2, 2)).toBe('perfect');
+    expect(calculatePerformanceTier(2, 3)).toBe('perfect');
+    expect(calculatePerformanceTier(2, 4)).toBe('great');
+    expect(calculatePerformanceTier(2, 5)).toBe('solved');
   });
 
   it('rejects impossible move metrics', () => {
-    expect(() => calculateStarRating(4, 3)).toThrow(GameError);
-    expect(() => calculateStarRating(0, 1)).toThrow(GameError);
+    expect(() => calculatePerformanceTier(4, 3)).toThrow(GameError);
+    expect(() => calculatePerformanceTier(0, 1)).toThrow(GameError);
   });
 });
 
@@ -124,7 +124,7 @@ describe('ScoreCalculator & createAttemptResult', () => {
     expect(breakdown.totalScore).toBe(1);
   });
 
-  it('excludes elapsed time completely from score and star rating', () => {
+  it('excludes elapsed time completely from score and performance tier', () => {
     const fast = createAttemptResult({
       attemptId: 'a1',
       puzzleId: 'p1',
@@ -150,7 +150,7 @@ describe('ScoreCalculator & createAttemptResult', () => {
     });
 
     expect(fast.totalScore).toBe(slow.totalScore);
-    expect(fast.starRating).toBe(slow.starRating);
+    expect(fast.performanceTier).toBe(slow.performanceTier);
     expect(fast.moveEfficiency).toBe(slow.moveEfficiency);
   });
 
@@ -167,7 +167,7 @@ describe('ScoreCalculator & createAttemptResult', () => {
       elapsedMs: 12000,
     });
 
-    const threeStarPlusOne = createAttemptResult({
+    const perfectPlusOne = createAttemptResult({
       attemptId: 'a2',
       puzzleId: 'p1',
       mode: 'campaign',
@@ -179,13 +179,13 @@ describe('ScoreCalculator & createAttemptResult', () => {
       elapsedMs: 12000,
     });
 
-    expect(optimal.starRating).toBe(3);
+    expect(optimal.performanceTier).toBe('perfect');
     expect(optimal.isOptimalSolution).toBe(true);
     expect(optimal.extraMoves).toBe(0);
 
-    expect(threeStarPlusOne.starRating).toBe(3);
-    expect(threeStarPlusOne.isOptimalSolution).toBe(false);
-    expect(threeStarPlusOne.extraMoves).toBe(1);
+    expect(perfectPlusOne.performanceTier).toBe('perfect');
+    expect(perfectPlusOne.isOptimalSolution).toBe(false);
+    expect(perfectPlusOne.extraMoves).toBe(1);
     expect(Object.isFrozen(optimal)).toBe(true);
     expect(Object.isFrozen(optimal.breakdown)).toBe(true);
   });

@@ -1,7 +1,7 @@
 import type { LevelId } from '../levels/LevelId';
 import type { DifficultyId } from './Difficulty';
+import type { PerformanceTier } from './PerformanceTier';
 import type { ScoreBreakdown } from './ScoreBreakdown';
-import type { EarnedStarRating } from './StarRating';
 
 export type ScoredGameplayMode = 'campaign' | 'practice';
 
@@ -21,7 +21,7 @@ export interface AttemptResult {
   readonly extraMoves: number;
   readonly elapsedMs: number;
   readonly moveEfficiency: number;
-  readonly starRating: EarnedStarRating;
+  readonly performanceTier: PerformanceTier;
   readonly totalScore: number;
   readonly isOptimalSolution: boolean;
   readonly scoringPolicyVersion: number;

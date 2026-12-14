@@ -19,8 +19,6 @@ export interface ChapterViewState {
   readonly challengeModeLabel: string;
   readonly totalLevels: number;
   readonly completedLevels: number;
-  readonly earnedStars: number;
-  readonly maxStars: number;
   readonly completionPercentage: number;
   readonly hasPlayableLevels: boolean;
   readonly isLocked: boolean;

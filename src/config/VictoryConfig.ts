@@ -1,19 +1,17 @@
-import type { EarnedStarRating } from '../core';
+import type { PerformanceTier } from '../core';
 
 export const VICTORY_CONFIG = {
-  titlesByRating: Object.freeze<Record<EarnedStarRating, string>>({
-    3: 'Perfect Shuffle!',
-    2: 'Great Shuffle!',
-    1: 'Puzzle Solved!',
+  titlesByTier: Object.freeze<Record<PerformanceTier, string>>({
+    perfect: 'Perfect Shuffle!',
+    great: 'Great Shuffle!',
+    solved: 'Puzzle Solved!',
   }),
   copy: {
     optimalBadge: 'Optimal Solution',
     campaignMasterTitle: 'Shuffle Master!',
-    perfectCampaignBadge: 'Perfect Campaign',
     campaignCompleteMessage: 'You solved every campaign puzzle in Bottle Shuffle!',
     firstCompletionBadge: 'First Completion',
     newBestScoreBadge: 'New Best Score',
-    newBestStarsBadge: 'New Best Rating',
     newBestMovesBadge: 'New Best Moves',
     newBestTimeBadge: 'New Best Time',
     newPersonalBestBadge: 'New Personal Best!',
@@ -26,8 +24,6 @@ export const VICTORY_CONFIG = {
     homeAction: 'Home',
   },
   motion: {
-    starStaggerMs: 170,
-    starRevealDurationMs: 260,
     scoreCountDurationMs: 520,
     overlayEntranceMs: 240,
   },

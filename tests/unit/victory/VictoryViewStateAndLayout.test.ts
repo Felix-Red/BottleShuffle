@@ -20,7 +20,7 @@ describe('VictoryViewStateMapper & VictoryConfig', () => {
     expect(formatScoreNumber(1000)).toBe('1,000');
     expect(formatScoreNumber(98750)).toBe('98,750');
 
-    const threeStarOptimal = createAttemptResult({
+    const perfectOptimal = createAttemptResult({
       attemptId: 'a1',
       puzzleId: 'p1',
       mode: 'campaign',
@@ -31,8 +31,8 @@ describe('VictoryViewStateMapper & VictoryConfig', () => {
       minimumRequiredSwaps: 4,
       elapsedMs: 14000,
     });
-    const view3Opt = mapVictoryViewState({
-      attemptResult: threeStarOptimal,
+    const viewPerfectOpt = mapVictoryViewState({
+      attemptResult: perfectOptimal,
       headerTitle: 'Level 6',
       levelNumber: 6,
       chapterId: 'easy',
@@ -47,33 +47,32 @@ describe('VictoryViewStateMapper & VictoryConfig', () => {
         },
       ],
       personalBest: comparePersonalBest(null, {
-        score: threeStarOptimal.totalScore,
-        starRating: threeStarOptimal.starRating,
-        moveCount: threeStarOptimal.actualMoves,
-        elapsedMs: threeStarOptimal.elapsedMs,
+        score: perfectOptimal.totalScore,
+        moveCount: perfectOptimal.actualMoves,
+        elapsedMs: perfectOptimal.elapsedMs,
       }),
       campaignSummary: null,
-      chapterStarSummary: null,
       catalog,
     });
 
-    expect(view3Opt.title).toBe(VICTORY_CONFIG.titlesByRating[3]);
-    expect(view3Opt.isOptimalSolution).toBe(true);
-    expect(view3Opt.formattedScore).toBe('1,250');
-    expect(view3Opt.formattedEfficiency).toBe('100%');
-    expect(view3Opt.personalBestBadge?.headline).toBe('First Completion');
-    expect(view3Opt.unlockedLevel?.levelNumber).toBe(7);
-    expect(view3Opt.primaryActionKind).toBe('next_level');
-    expect(view3Opt.showLevelsAction).toBe(true);
+    expect(viewPerfectOpt.title).toBe(VICTORY_CONFIG.titlesByTier.perfect);
+    expect(viewPerfectOpt.performanceTier).toBe('perfect');
+    expect(viewPerfectOpt.isOptimalSolution).toBe(true);
+    expect(viewPerfectOpt.formattedScore).toBe('1,250');
+    expect(viewPerfectOpt.formattedEfficiency).toBe('100%');
+    expect(viewPerfectOpt.personalBestBadge?.headline).toBe('First Completion');
+    expect(viewPerfectOpt.unlockedLevel?.levelNumber).toBe(7);
+    expect(viewPerfectOpt.primaryActionKind).toBe('next_level');
+    expect(viewPerfectOpt.showLevelsAction).toBe(true);
 
     // Ensure no hidden puzzle target sequence or seed leaks into VictoryViewState
-    const serialized = JSON.stringify(view3Opt);
+    const serialized = JSON.stringify(viewPerfectOpt);
     expect(serialized).not.toContain('targetSequence');
     expect(serialized).not.toContain('startingSequence');
     expect(serialized).not.toContain('seed');
 
-    // 3 stars with +1 move does NOT get Optimal Solution badge
-    const threeStarPlusOne = createAttemptResult({
+    // Perfect tier with +1 move does NOT get Optimal Solution badge
+    const perfectPlusOne = createAttemptResult({
       attemptId: 'a2',
       puzzleId: 'p1',
       mode: 'campaign',
@@ -84,8 +83,8 @@ describe('VictoryViewStateMapper & VictoryConfig', () => {
       minimumRequiredSwaps: 4,
       elapsedMs: 16000,
     });
-    const view3NonOpt = mapVictoryViewState({
-      attemptResult: threeStarPlusOne,
+    const viewPerfectNonOpt = mapVictoryViewState({
+      attemptResult: perfectPlusOne,
       headerTitle: 'Level 6',
       levelNumber: 6,
       chapterId: 'easy',
@@ -94,15 +93,14 @@ describe('VictoryViewStateMapper & VictoryConfig', () => {
       progressionEvents: [],
       personalBest: null,
       campaignSummary: null,
-      chapterStarSummary: null,
       catalog,
     });
-    expect(view3NonOpt.earnedStars).toBe(3);
-    expect(view3NonOpt.title).toBe('Perfect Shuffle!');
-    expect(view3NonOpt.isOptimalSolution).toBe(false);
+    expect(viewPerfectNonOpt.performanceTier).toBe('perfect');
+    expect(viewPerfectNonOpt.title).toBe('Perfect Shuffle!');
+    expect(viewPerfectNonOpt.isOptimalSolution).toBe(false);
 
-    // 2 stars and 1 star titles
-    const twoStar = createAttemptResult({
+    // Great and Solved efficiency tier titles
+    const greatAttempt = createAttemptResult({
       attemptId: 'a3',
       puzzleId: 'p2',
       mode: 'practice',
@@ -113,8 +111,8 @@ describe('VictoryViewStateMapper & VictoryConfig', () => {
       minimumRequiredSwaps: 4,
       elapsedMs: 25000,
     });
-    const view2 = mapVictoryViewState({
-      attemptResult: twoStar,
+    const viewGreat = mapVictoryViewState({
+      attemptResult: greatAttempt,
       headerTitle: 'Normal Practice',
       levelNumber: null,
       chapterId: null,
@@ -123,15 +121,15 @@ describe('VictoryViewStateMapper & VictoryConfig', () => {
       progressionEvents: [],
       personalBest: null,
       campaignSummary: null,
-      chapterStarSummary: null,
       catalog,
     });
-    expect(view2.title).toBe('Great Shuffle!');
-    expect(view2.primaryActionKind).toBe('new_puzzle');
-    expect(view2.showLevelsAction).toBe(false);
-    expect(view2.personalBestBadge).toBeNull();
+    expect(viewGreat.performanceTier).toBe('great');
+    expect(viewGreat.title).toBe('Great Shuffle!');
+    expect(viewGreat.primaryActionKind).toBe('new_puzzle');
+    expect(viewGreat.showLevelsAction).toBe(false);
+    expect(viewGreat.personalBestBadge).toBeNull();
 
-    const oneStar = createAttemptResult({
+    const solvedAttempt = createAttemptResult({
       attemptId: 'a4',
       puzzleId: 'p3',
       mode: 'practice',
@@ -142,8 +140,8 @@ describe('VictoryViewStateMapper & VictoryConfig', () => {
       minimumRequiredSwaps: 5,
       elapsedMs: 40000,
     });
-    const view1 = mapVictoryViewState({
-      attemptResult: oneStar,
+    const viewSolved = mapVictoryViewState({
+      attemptResult: solvedAttempt,
       headerTitle: 'Hard Practice',
       levelNumber: null,
       chapterId: null,
@@ -152,13 +150,13 @@ describe('VictoryViewStateMapper & VictoryConfig', () => {
       progressionEvents: [],
       personalBest: null,
       campaignSummary: null,
-      chapterStarSummary: null,
       catalog,
     });
-    expect(view1.title).toBe('Puzzle Solved!');
+    expect(viewSolved.performanceTier).toBe('solved');
+    expect(viewSolved.title).toBe('Puzzle Solved!');
   });
 
-  it('maps campaign completion with Shuffle Master! title and Perfect Campaign flag', () => {
+  it('maps campaign completion with Shuffle Master! title and total best score', () => {
     const attemptResult = createAttemptResult({
       attemptId: 'final',
       puzzleId: 'p50',
@@ -173,14 +171,8 @@ describe('VictoryViewStateMapper & VictoryConfig', () => {
     const summary: CampaignAchievementSummary = {
       completedLevels: 50,
       totalLevels: 50,
-      totalEarnedStars: 150,
-      maxAvailableStars: 150,
       totalBestScore: 105000,
-      threeStarCount: 50,
-      twoStarCount: 0,
-      oneStarCount: 0,
       isCampaignComplete: true,
-      isPerfectCampaign: true,
     };
     const events: ProgressionEvent[] = [{ type: 'CAMPAIGN_COMPLETED', totalLevels: 50 }];
 
@@ -194,14 +186,12 @@ describe('VictoryViewStateMapper & VictoryConfig', () => {
       progressionEvents: events,
       personalBest: null,
       campaignSummary: summary,
-      chapterStarSummary: null,
       catalog,
     });
 
     expect(view.title).toBe('Shuffle Master!');
     expect(view.primaryActionKind).toBe('view_levels');
     expect(view.showLevelsAction).toBe(false);
-    expect(view.campaignCompletion?.isPerfectCampaign).toBe(true);
     expect(view.campaignCompletion?.formattedTotalBestScore).toBe('105,000');
   });
 });
@@ -240,11 +230,11 @@ describe('VictoryLayout responsive geometry', () => {
   }
 });
 
-describe('LevelSelection & Home mapper star/score integration', () => {
-  it('exposes recorded stars and scores cleanly without fabricating missing historical stars', () => {
+describe('LevelSelection & Home mapper score integration', () => {
+  it('exposes recorded scores cleanly without fabricating missing historical scores', () => {
     const controller = new ProgressionController();
 
-    // Level 1: scored 3-star completion
+    // Level 1: scored completion
     const a1 = controller.beginCampaignAttempt('level-001');
     if (a1.accepted) {
       controller.completeActiveAttempt({
@@ -253,12 +243,11 @@ describe('LevelSelection & Home mapper star/score integration', () => {
         moveCount: 3,
         elapsedMs: 11000,
         score: 1000,
-        starRating: 3,
         scoringPolicyVersion: 1,
       });
     }
 
-    // Level 2: historical completion without score/stars
+    // Level 2: historical completion without score
     const a2 = controller.beginCampaignAttempt('level-002');
     if (a2.accepted) {
       controller.completeActiveAttempt({
@@ -286,17 +275,11 @@ describe('LevelSelection & Home mapper star/score integration', () => {
     const card2 = levelSelectionState.levelCards.find((c) => c.levelId === 'level-002');
     const card3 = levelSelectionState.levelCards.find((c) => c.levelId === 'level-003');
 
-    expect(card1?.bestStarRating).toBe(3);
     expect(card1?.bestScore).toBe(1000);
-    expect(card2?.bestStarRating).toBeNull();
     expect(card2?.bestScore).toBeNull();
-    expect(card3?.bestStarRating).toBeNull();
-    expect(levelSelectionState.currentChapter.earnedStars).toBe(3);
-    expect(levelSelectionState.currentChapter.maxStars).toBe(24);
-    expect(levelSelectionState.totalEarnedStars).toBe(3);
-    expect(levelSelectionState.maxAvailableStars).toBe(150);
+    expect(card3?.bestScore).toBeNull();
+    expect(levelSelectionState.totalBestScore).toBe(1000);
     expect(levelSelectionState.previewLevel?.formattedBestScore).toBe('1,000');
-    expect(levelSelectionState.previewLevel?.bestStarRating).toBe(3);
 
     const homeState = mapHomeViewState({
       campaignProgress: controller.getCampaignProgress(),
@@ -304,8 +287,6 @@ describe('LevelSelection & Home mapper star/score integration', () => {
       catalog: controller.getCatalog(),
       canNavigate: true,
     });
-    expect(homeState.totalEarnedStars).toBe(3);
-    expect(homeState.maxAvailableStars).toBe(150);
     expect(homeState.totalBestScore).toBe(1000);
   });
 });

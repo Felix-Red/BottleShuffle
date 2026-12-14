@@ -1,8 +1,5 @@
 import type { GameEvent, ProgressionEvent } from '../../core';
-import {
-  computeStarRevealRate,
-  mapMatchDeltaToFeedback,
-} from '../../services/audio/AudioFeedbackMapper';
+import { mapMatchDeltaToFeedback } from '../../services/audio/AudioFeedbackMapper';
 import type { AudioService } from '../../services/audio/AudioService';
 import type { HapticService } from '../../services/haptics/HapticService';
 import { AUDIO_ASSET_KEYS } from '../assets/AssetKeys';
@@ -16,8 +13,8 @@ export interface GameplayAudioControllerOptions {
 
 /**
  * Pure gameplay audio & haptic orchestrator synchronising bottle selection/deselection,
- * swap whoosh, landing tap, match delta feedback, victory flourish, star reveals,
- * first-time milestones, and pause/restart/exit lifecycle transitions.
+ * swap whoosh, landing tap, match delta feedback, victory flourish, first-time milestones,
+ * and pause/restart/exit lifecycle transitions.
  *
  * Guards every asynchronous callback against stale attempt/transition IDs and
  * never inspects hidden secret bottle sequences.
@@ -31,7 +28,6 @@ export class GameplayAudioController {
   private reconciledTransitionId = -1;
   private victoryPlayedForAttemptId = -1;
   private tutorialCompletedForAttemptId = -1;
-  private reducedMotionStarPlayedForAttemptId = -1;
   private milestoneChimePlayedForAttemptId = -1;
   private manualPauseActive = false;
   private disposed = false;
@@ -146,35 +142,6 @@ export class GameplayAudioController {
     this.tutorialCompletedForAttemptId = attemptId;
     this.audioService.playSfx(AUDIO_ASSET_KEYS.SFX_TUTORIAL_COMPLETE);
     this.hapticService?.trigger('victory');
-  }
-
-  public handleStarRevealed(starIndex: number): void {
-    if (this.disposed) {
-      return;
-    }
-    this.audioService.playSfx(AUDIO_ASSET_KEYS.SFX_STAR_REVEAL, {
-      rate: computeStarRevealRate(starIndex),
-      ignoreCooldown: true,
-    });
-  }
-
-  /**
-   * In reduced-motion mode, stars render statically; play a single concise chime
-   * instead of a rapid multi-star cascade.
-   */
-  public handleReducedMotionStarsPresented(earnedStars: number, attemptId: number): void {
-    if (
-      this.disposed ||
-      earnedStars <= 0 ||
-      attemptId !== this.currentAttemptId ||
-      this.reducedMotionStarPlayedForAttemptId === attemptId
-    ) {
-      return;
-    }
-    this.reducedMotionStarPlayedForAttemptId = attemptId;
-    this.audioService.playSfx(AUDIO_ASSET_KEYS.SFX_STAR_REVEAL, {
-      rate: computeStarRevealRate(Math.max(0, earnedStars - 1)),
-    });
   }
 
   public handleProgressionEvents(events: readonly ProgressionEvent[], attemptId: number): void {

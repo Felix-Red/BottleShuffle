@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   calculateScoreBreakdown,
-  calculateStarRating,
+  CURRENT_CAMPAIGN_CATALOG_VERSION,
+  CURRENT_SAVE_SCHEMA_VERSION,
+  SAVE_GAME_ID,
   type ProgressionTransitionResult,
   type Puzzle,
 } from '../../src/core';
@@ -95,20 +97,18 @@ function completeCampaignLevel(
     actualMoves,
     minimumRequiredSwaps: minSwaps,
   });
-  const stars = calculateStarRating(minSwaps, actualMoves);
   return progression.completeActiveAttempt({
     attemptId: begin.attempt.attemptId,
     levelId,
     moveCount: actualMoves,
     elapsedMs,
     score: breakdown.totalScore,
-    starRating: stars,
     scoringPolicyVersion: breakdown.scoringPolicyVersion,
   });
 }
 
 describe('Save & Restore end-to-end integration journeys', () => {
-  it('Journey 1 & 2: first installation defaults -> level 1 completion -> reload restores stars, bests, and unlocks', async () => {
+  it('Journey 1 & 2: first installation defaults -> level 1 completion -> reload restores bests and unlocks', async () => {
     const storage = new InMemorySaveStorage();
     const session1 = await createSession(storage).initAndConnect();
 
@@ -134,7 +134,9 @@ describe('Save & Restore end-to-end integration journeys', () => {
     expect(session2.progressionController.getLevelStatus('level-001')).toBe('completed');
     expect(session2.progressionController.getLevelStatus('level-002')).toBe('unlocked');
     expect(session2.progressionController.getCompletionRecord('level-001')).toEqual(savedRecord);
-    expect(session2.progressionController.getCampaignAchievementSummary().totalEarnedStars).toBe(3);
+    expect(session2.progressionController.getCampaignAchievementSummary().totalBestScore).toBe(
+      savedRecord?.bestScore,
+    );
     session2.dispose();
   });
 
@@ -142,11 +144,11 @@ describe('Save & Restore end-to-end integration journeys', () => {
     const storage = new InMemorySaveStorage();
     const session1 = await createSession(storage).initAndConnect();
 
-    // First attempt: 2 stars (extraMoves = 2), 30s
+    // First attempt: extraMoves = 2, 30s
     completeCampaignLevel(session1.progressionController, 'level-001', 2, 30000);
-    // Replay 1 (better): 3 stars (extraMoves = 0), 15s
+    // Replay 1 (better): optimal (extraMoves = 0), 15s
     completeCampaignLevel(session1.progressionController, 'level-001', 0, 15000);
-    // Replay 2 (worse): 1 star (extraMoves = 10), 60s
+    // Replay 2 (worse): extraMoves = 10, 60s
     completeCampaignLevel(session1.progressionController, 'level-001', 10, 60000);
 
     await session1.saveService.flush();
@@ -157,7 +159,7 @@ describe('Save & Restore end-to-end integration journeys', () => {
     const afterReload = session2.progressionController.getCompletionRecord('level-001');
     expect(afterReload).toEqual(beforeReload);
     expect(afterReload?.completionCount).toBe(3);
-    expect(afterReload?.bestStarRating).toBe(3);
+    expect(afterReload?.bestScore).toBe(1000);
     expect(afterReload?.bestElapsedMs).toBe(15000);
     session2.dispose();
   });
@@ -332,5 +334,52 @@ describe('Save & Restore end-to-end integration journeys', () => {
     const sessionD = await createSession(failingStorage).initAndConnect();
     expect(sessionD.progressionController.getLevelStatus('level-001')).toBe('completed');
     sessionD.dispose();
+  });
+
+  it('Journey 10: restores legacy v2 saves containing bestStarRating cleanly and omits legacy field on subsequent saves', async () => {
+    const legacyV2Payload = JSON.stringify({
+      schemaVersion: CURRENT_SAVE_SCHEMA_VERSION,
+      gameId: SAVE_GAME_ID,
+      campaignCatalogVersion: CURRENT_CAMPAIGN_CATALOG_VERSION,
+      revision: 4,
+      updatedAt: '2026-11-27T10:00:00.000Z',
+      progression: {
+        completedLevels: {
+          'level-001': {
+            completionCount: 2,
+            bestMoveCount: 2,
+            bestElapsedMs: 11200,
+            bestScore: 1000,
+            bestStarRating: 3,
+            scoringPolicyVersion: 1,
+          },
+        },
+        lastPlayedLevelId: 'level-001',
+      },
+      settings: {
+        musicEnabled: false,
+        soundEffectsEnabled: true,
+        vibrationEnabled: false,
+        motionPreference: 'system',
+      },
+      tutorial: { status: 'completed', completed: true },
+      seenChallengeIntros: [],
+    });
+
+    const storage = new InMemorySaveStorage({ initialPayload: legacyV2Payload });
+    const session = await createSession(storage).initAndConnect();
+    expect(session.init.outcome).toBe('restored');
+    expect(session.progressionController.getLevelStatus('level-001')).toBe('completed');
+    expect(session.progressionController.getLevelStatus('level-002')).toBe('unlocked');
+    expect(session.progressionController.getCompletionRecord('level-001')?.bestScore).toBe(1000);
+    expect(session.settingsService.getSettings().musicEnabled).toBe(false);
+
+    // Completing level 2 writes a clean payload without legacy bestStarRating
+    completeCampaignLevel(session.progressionController, 'level-002', 0, 13000);
+    await session.saveService.flush();
+    const persisted = await storage.load();
+    expect(persisted).not.toBeNull();
+    expect(persisted?.includes('bestStarRating')).toBe(false);
+    session.dispose();
   });
 });

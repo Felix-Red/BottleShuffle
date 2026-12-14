@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MONETIZATION_COPY } from '../../src/config/MonetizationConfig';
-import { calculateScoreBreakdown, calculateStarRating } from '../../src/core';
+import { calculateScoreBreakdown } from '../../src/core';
 import { LevelTransitionCoordinator } from '../../src/game/navigation/LevelTransitionCoordinator';
 import { ProgressionController } from '../../src/game/progression/ProgressionController';
 import { BrowserGamePlatform } from '../../src/platform/browser/BrowserGamePlatform';
@@ -73,14 +73,12 @@ function completeCampaignLevel(progression: ProgressionController, levelId: stri
     actualMoves: minSwaps,
     minimumRequiredSwaps: minSwaps,
   });
-  const stars = calculateStarRating(minSwaps, minSwaps);
   progression.completeActiveAttempt({
     attemptId: attempt.attempt.attemptId,
     levelId,
     moveCount: minSwaps,
     elapsedMs: 11_500,
     score: breakdown.totalScore,
-    starRating: stars,
     scoringPolicyVersion: breakdown.scoringPolicyVersion,
   });
 }
@@ -174,7 +172,7 @@ describe('Advertising end-to-end integration journeys (Task 18)', () => {
     expect(res.adOutcome?.status).toBe('unavailable');
     expect(launched).toEqual(['level-002']);
     expect(progression.getLevelProgressView('level-001')?.status).toBe('completed');
-    expect(progression.getLevelProgressView('level-001')?.record?.bestStarRating).toBe(3);
+    expect(progression.getLevelProgressView('level-001')?.record?.bestScore).toBeGreaterThan(0);
 
     coordinator.dispose();
     adService.dispose();

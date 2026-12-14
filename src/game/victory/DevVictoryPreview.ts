@@ -2,7 +2,6 @@ import {
   comparePersonalBest,
   createAttemptResult,
   type CampaignAchievementSummary,
-  type ChapterStarSummary,
   type LevelCatalog,
   type ProgressionEvent,
 } from '../../core';
@@ -20,16 +19,15 @@ export function buildDevVictoryPreview(
   catalog: LevelCatalog,
 ): VictoryViewState {
   const totalLevels = catalog.getTotalLevelCount();
-  const maxAvailableStars = totalLevels * 3;
 
   switch (preset) {
-    case '3star': {
+    case 'perfect': {
       const level = catalog.getLevelByNumber(12) ?? catalog.getAllLevels()[0];
       const levelId = level?.id ?? 'level-012';
       const levelNumber = level?.levelNumber ?? 12;
       const attemptResult = createAttemptResult({
-        attemptId: 'dev-preview-3star',
-        puzzleId: 'dev-puzzle-3star',
+        attemptId: 'dev-preview-perfect',
+        puzzleId: 'dev-puzzle-perfect',
         mode: 'campaign',
         levelId,
         difficulty: level?.difficulty ?? 'normal',
@@ -45,12 +43,10 @@ export function buildDevVictoryPreview(
           bestElapsedMs: 24500,
           completionCount: 1,
           bestScore: 1000,
-          bestStarRating: 2,
           scoringPolicyVersion: 1,
         },
         {
           score: attemptResult.totalScore,
-          starRating: attemptResult.starRating,
           moveCount: attemptResult.actualMoves,
           elapsedMs: attemptResult.elapsedMs,
         },
@@ -73,18 +69,17 @@ export function buildDevVictoryPreview(
         progressionEvents: events,
         personalBest,
         campaignSummary: null,
-        chapterStarSummary: null,
         catalog,
       });
     }
 
-    case '2star': {
+    case 'great': {
       const level = catalog.getLevelByNumber(8) ?? catalog.getAllLevels()[0];
       const levelId = level?.id ?? 'level-008';
       const levelNumber = level?.levelNumber ?? 8;
       const attemptResult = createAttemptResult({
-        attemptId: 'dev-preview-2star',
-        puzzleId: 'dev-puzzle-2star',
+        attemptId: 'dev-preview-great',
+        puzzleId: 'dev-puzzle-great',
         mode: 'campaign',
         levelId,
         difficulty: level?.difficulty ?? 'easy',
@@ -95,7 +90,6 @@ export function buildDevVictoryPreview(
       });
       const personalBest = comparePersonalBest(null, {
         score: attemptResult.totalScore,
-        starRating: attemptResult.starRating,
         moveCount: attemptResult.actualMoves,
         elapsedMs: attemptResult.elapsedMs,
       });
@@ -117,18 +111,17 @@ export function buildDevVictoryPreview(
         progressionEvents: events,
         personalBest,
         campaignSummary: null,
-        chapterStarSummary: null,
         catalog,
       });
     }
 
-    case '1star': {
+    case 'solved': {
       const level = catalog.getLevelByNumber(22) ?? catalog.getAllLevels()[0];
       const levelId = level?.id ?? 'level-022';
       const levelNumber = level?.levelNumber ?? 22;
       const attemptResult = createAttemptResult({
-        attemptId: 'dev-preview-1star',
-        puzzleId: 'dev-puzzle-1star',
+        attemptId: 'dev-preview-solved',
+        puzzleId: 'dev-puzzle-solved',
         mode: 'campaign',
         levelId,
         difficulty: level?.difficulty ?? 'intermediate',
@@ -144,12 +137,10 @@ export function buildDevVictoryPreview(
           bestElapsedMs: 41000,
           completionCount: 2,
           bestScore: 1429,
-          bestStarRating: 2,
           scoringPolicyVersion: 1,
         },
         {
           score: attemptResult.totalScore,
-          starRating: attemptResult.starRating,
           moveCount: attemptResult.actualMoves,
           elapsedMs: attemptResult.elapsedMs,
         },
@@ -164,7 +155,6 @@ export function buildDevVictoryPreview(
         progressionEvents: [],
         personalBest,
         campaignSummary: null,
-        chapterStarSummary: null,
         catalog,
       });
     }
@@ -191,7 +181,6 @@ export function buildDevVictoryPreview(
         progressionEvents: [],
         personalBest: null,
         campaignSummary: null,
-        chapterStarSummary: null,
         catalog,
       });
     }
@@ -215,16 +204,9 @@ export function buildDevVictoryPreview(
       });
       const personalBest = comparePersonalBest(null, {
         score: attemptResult.totalScore,
-        starRating: attemptResult.starRating,
         moveCount: attemptResult.actualMoves,
         elapsedMs: attemptResult.elapsedMs,
       });
-      const chapterStarSummary: ChapterStarSummary = {
-        chapterId: chapter?.id ?? 'chapter-01',
-        earnedStars: Math.max(0, chapterLevels.length * 3 - 1),
-        maxStars: chapterLevels.length * 3,
-        totalBestScore: 4850,
-      };
       const events: ProgressionEvent[] = [
         {
           type: 'LEVEL_UNLOCKED',
@@ -248,7 +230,6 @@ export function buildDevVictoryPreview(
         progressionEvents: events,
         personalBest,
         campaignSummary: null,
-        chapterStarSummary,
         catalog,
       });
     }
@@ -271,21 +252,14 @@ export function buildDevVictoryPreview(
       });
       const personalBest = comparePersonalBest(null, {
         score: attemptResult.totalScore,
-        starRating: attemptResult.starRating,
         moveCount: attemptResult.actualMoves,
         elapsedMs: attemptResult.elapsedMs,
       });
       const campaignSummary: CampaignAchievementSummary = {
         totalLevels,
         completedLevels: totalLevels,
-        totalEarnedStars: maxAvailableStars,
-        maxAvailableStars,
         totalBestScore: 98750,
-        threeStarCount: totalLevels,
-        twoStarCount: 0,
-        oneStarCount: 0,
         isCampaignComplete: true,
-        isPerfectCampaign: true,
       };
       const events: ProgressionEvent[] = [
         {
@@ -303,7 +277,6 @@ export function buildDevVictoryPreview(
         progressionEvents: events,
         personalBest,
         campaignSummary,
-        chapterStarSummary: null,
         catalog,
       });
     }

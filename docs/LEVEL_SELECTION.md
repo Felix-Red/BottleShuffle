@@ -49,7 +49,7 @@ Any future chapter (`chapter-07+`) automatically resolves a deterministic fallba
 - **Recommended (`'current'`):** Dominant purple surface, lighter outline, `NEXT` badge, play icon, and subtle outline pulse (disabled in reduced motion).
 - **Completed:** Elevated surface with emerald accent outline, visible level number, completion checkmark badge, and active replay interaction.
 - **Selected / Focused:** Orthogonal gold outer emphasis outline that preserves the underlying progression status (a completed level can also be selected or focused).
-- **No star ratings:** `LevelSelection` passes `showStars: false` until Task 12 implements scoring and star ratings.
+- **Clean completion badges (no star ratings):** `LevelCard` renders a crisp green checkmark badge on completed levels without star ratings.
 
 ---
 
@@ -99,4 +99,4 @@ Any future chapter (`chapter-07+`) automatically resolves a deterministic fallba
 
 ## Responsive Level Selection Improvements (Task 16)
 
-- `LevelSelectionLayout` integrates `LayoutProfileResolver` and `ResponsiveTokens` across all 14 verified viewports, and `ChapterProgress` adapts to narrow compact-landscape columns (`width < 250px`) with concise `PROGRESS` / `0/5 ★0/15` labels to prevent text overlap. See [RESPONSIVE_LAYOUT.md](./RESPONSIVE_LAYOUT.md).
+- `LevelSelectionLayout` integrates `LayoutProfileResolver` and `ResponsiveTokens` across all 14 verified viewports, and `ChapterProgress` adapts to narrow compact-landscape columns (`width < 250px`) with concise `PROGRESS` / `0/8` labels to prevent text overlap. See [RESPONSIVE_LAYOUT.md](./RESPONSIVE_LAYOUT.md).

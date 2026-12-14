@@ -18,14 +18,14 @@ export const SETTINGS_CONFIG = {
   exitConfirm: {
     title: 'Leave this puzzle?',
     message:
-      'Your current attempt will be lost. Previously completed levels and earned stars will be kept.',
+      'Your current attempt will be lost. Previously completed levels and best records will be kept.',
     confirmLabel: 'Exit to Home',
     cancelLabel: 'Cancel',
   },
   tutorialConfirm: {
     title: 'Open How to Play?',
     message:
-      'Starting the tutorial will leave your current attempt. Previously completed levels and earned stars will be kept.',
+      'Starting the tutorial will leave your current attempt. Previously completed levels and best records will be kept.',
     confirmLabel: 'Start Tutorial',
     cancelLabel: 'Cancel',
   },
@@ -73,7 +73,7 @@ export const SETTINGS_CONFIG = {
       description: 'Restore default preferences only',
       confirmTitle: 'Reset settings?',
       confirmMessage:
-        'Only your audio, vibration, and motion preferences will return to defaults. Your levels, stars, and scores will be kept.',
+        'Only your audio, vibration, and motion preferences will return to defaults. Your levels and scores will be kept.',
       confirmLabel: 'Reset',
       cancelLabel: 'Cancel',
     },

@@ -421,7 +421,6 @@ async function main() {
         moveCount: attemptResult.actualMoves,
         elapsedMs: attemptResult.elapsedMs,
         score: attemptResult.totalScore,
-        starRating: attemptResult.starRating,
         scoringPolicyVersion: attemptResult.scoringPolicyVersion,
       });
 
@@ -472,7 +471,6 @@ async function main() {
           moveCount: diag.minimumSwapDistance,
           elapsedMs: 8_000 + i * 100,
           score: breakdown.totalScore,
-          starRating: 3,
           scoringPolicyVersion: breakdown.scoringPolicyVersion,
         });
       }

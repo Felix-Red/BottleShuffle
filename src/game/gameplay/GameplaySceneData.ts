@@ -14,7 +14,7 @@ import type { VictoryViewState } from '../victory/VictoryViewState';
 export type GameplayMode = 'campaign' | 'practice' | 'tutorial';
 export type GameplayReturnDestination = 'home' | 'level_selection';
 export type DevVictoryPreviewKind =
-  '3star' | '2star' | '1star' | 'practice' | 'chapter' | 'campaign';
+  'perfect' | 'great' | 'solved' | 'practice' | 'chapter' | 'campaign';
 export type DevGameplayOverlayPreviewKind = 'pause' | 'settings' | 'restart' | 'exit';
 
 export interface GameplaySceneData {

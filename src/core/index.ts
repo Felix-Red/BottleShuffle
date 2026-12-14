@@ -165,13 +165,8 @@ export {
 } from './progression/ProgressionValidator';
 export { ProgressionEngine } from './progression/ProgressionEngine';
 
-// Scoring, Star Ratings & Campaign Achievements
-export {
-  isEarnedStarRating,
-  MAX_STARS_PER_LEVEL,
-  type EarnedStarRating,
-  type LevelStarRating,
-} from './models/StarRating';
+// Scoring, Performance Tiers & Campaign Achievements
+export { isPerformanceTier, type PerformanceTier } from './models/PerformanceTier';
 export type { ScoreBreakdown } from './models/ScoreBreakdown';
 export type { AttemptResult, ScoredGameplayMode } from './models/AttemptResult';
 export {
@@ -181,7 +176,7 @@ export {
 } from './models/PersonalBestResult';
 export type {
   CampaignAchievementSummary,
-  ChapterStarSummary,
+  ChapterAchievementSummary,
 } from './progression/CampaignAchievementSummary';
 export {
   DEFAULT_SCORING_CONFIG,
@@ -196,9 +191,9 @@ export {
 } from './scoring/ScoreValidator';
 export {
   calculateMoveEfficiency,
+  calculatePerformanceTier,
   formatEfficiencyPercentage,
 } from './scoring/EfficiencyCalculator';
-export { calculateStarRating } from './scoring/StarRatingCalculator';
 export {
   calculateScoreBreakdown,
   createAttemptResult,

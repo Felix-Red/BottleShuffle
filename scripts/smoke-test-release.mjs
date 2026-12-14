@@ -39,7 +39,6 @@ function buildSaveFixture(completedCount) {
       bestMoveCount: 3,
       bestElapsedMs: 14_000 + n * 150,
       bestScore: 1000,
-      bestStarRating: 3,
       scoringPolicyVersion: 1,
     };
   }

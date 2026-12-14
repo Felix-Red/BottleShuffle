@@ -49,7 +49,6 @@ export function captureSaveData(
       bestMoveCount: record.bestMoveCount,
       bestElapsedMs: record.bestElapsedMs,
       ...(record.bestScore !== undefined ? { bestScore: record.bestScore } : {}),
-      ...(record.bestStarRating !== undefined ? { bestStarRating: record.bestStarRating } : {}),
       ...(record.scoringPolicyVersion !== undefined
         ? { scoringPolicyVersion: record.scoringPolicyVersion }
         : {}),
@@ -99,9 +98,6 @@ export function restoreSaveData(data: SaveData, targets: SaveStateTargets): void
       bestMoveCount: persisted.bestMoveCount,
       bestElapsedMs: persisted.bestElapsedMs,
       ...(persisted.bestScore !== undefined ? { bestScore: persisted.bestScore } : {}),
-      ...(persisted.bestStarRating !== undefined
-        ? { bestStarRating: persisted.bestStarRating }
-        : {}),
       ...(persisted.scoringPolicyVersion !== undefined
         ? { scoringPolicyVersion: persisted.scoringPolicyVersion }
         : {}),

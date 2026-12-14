@@ -77,10 +77,8 @@ export class LevelSelectionHeader extends Phaser.GameObjects.Container {
     total: number,
     isComplete: boolean,
     animate = false,
-    earnedStars?: number,
-    maxStars?: number,
   ): this {
-    this.progressSummary.setProgress(completed, total, isComplete, animate, earnedStars, maxStars);
+    this.progressSummary.setProgress(completed, total, isComplete, animate);
     return this;
   }
 

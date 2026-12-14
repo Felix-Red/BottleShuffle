@@ -74,7 +74,7 @@ bottle-shuffle/
 │   │   ├── levels/              # (Active) DifficultyConfig, LevelCatalog, ChapterDefinition, LevelValidator
 │   │   ├── progression/         # (Active) ProgressionEngine, ProgressionState, CompletionRecord, Validator
 │   │   ├── tutorial/            # (Active) TutorialEngine, TutorialPuzzleFactory, TutorialDefinition, state machine
-│   │   ├── scoring/             # (Active) Deterministic move-efficiency scoring & three-star ratings
+│   │   ├── scoring/             # (Active) Deterministic move-efficiency scoring & performance tiers
 │   │   ├── settings/            # (Active) GameSettings, SettingsReducer, SettingsValidator
 │   │   └── persistence/         # (Active) SaveData, SaveSchemaVersion, SaveDataFactory, SaveDataValidator, SaveError
 │   ├── game/                    # (Active) Phaser 3 presentation layer
@@ -144,7 +144,7 @@ The `GamePlatform` contract (`src/platform/contracts/GamePlatform.ts`) models th
 
 ## Task 12 Additions — Deterministic Scoring & Victory Presentation
 
-- **Pure Core Scoring (`src/core/scoring/` & `src/core/models/`):** Deterministic score calculation, move-efficiency evaluation, three-star rating, `AttemptResult`, and `PersonalBestComparison` live strictly in `src/core/` with zero Phaser or browser dependencies. `GameEngine.getCompletedScoringMetadata()` gates `minimumRequiredSwaps` until `status === 'completed'`.
+- **Pure Core Scoring (`src/core/scoring/` & `src/core/models/`):** Deterministic score calculation, move-efficiency evaluation, performance tiers (`PerformanceTier`), `AttemptResult`, and `PersonalBestComparison` live strictly in `src/core/` with zero Phaser or browser dependencies. `GameEngine.getCompletedScoringMetadata()` gates `minimumRequiredSwaps` until `status === 'completed'`.
 - **Victory Presentation (`src/game/victory/`, `src/game/components/victory/`, `src/game/animations/victory/`, `src/game/layout/VictoryLayout.ts`):** `VictoryOverlay` replaces the temporary completion modal inside `GameScene`, driven by immutable `VictoryViewState` mapped from domain models. See [docs/SCORING.md](./SCORING.md) and [docs/VICTORY_SCREEN.md](./VICTORY_SCREEN.md).
 
 ## Task 13 Additions — Centralised Settings & Gameplay Lifecycle

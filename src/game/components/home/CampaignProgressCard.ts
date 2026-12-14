@@ -43,7 +43,6 @@ export class CampaignProgressCard extends Phaser.GameObjects.Container {
   private readonly titleText: Phaser.GameObjects.Text;
   private readonly countText: Phaser.GameObjects.Text;
   private readonly chapterText: Phaser.GameObjects.Text;
-  private readonly starText: Phaser.GameObjects.Text;
   private readonly progressBar: ProgressBar;
   private readonly hitZone?: Phaser.GameObjects.Zone;
 
@@ -106,18 +105,6 @@ export class CampaignProgressCard extends Phaser.GameObjects.Container {
       )
       .setOrigin(0, 0.5);
 
-    this.starText = scene.add
-      .text(
-        0,
-        0,
-        '',
-        createTextStyle(Typography.LabelSmall, {
-          color: Colors.Brand.Secondary,
-          align: 'right',
-        }),
-      )
-      .setOrigin(1, 0.5);
-
     this.add([
       this.surfaceGraphics,
       this.badgeGraphics,
@@ -125,7 +112,6 @@ export class CampaignProgressCard extends Phaser.GameObjects.Container {
       this.countText,
       this.progressBar,
       this.chapterText,
-      this.starText,
     ]);
 
     if (this.onSelectCallback !== undefined) {
@@ -169,9 +155,6 @@ export class CampaignProgressCard extends Phaser.GameObjects.Container {
         : viewState.recommendedChapterName;
 
     this.chapterText.setText(chapterCaption);
-    this.starText.setText(
-      `★ ${String(viewState.totalEarnedStars)} / ${String(viewState.maxAvailableStars)}`,
-    );
     this.progressBar.setFillColor(this.isComplete ? Colors.Semantic.Success : Colors.Brand.Primary);
     this.progressBar.setProgress(
       this.completedCount,
@@ -243,7 +226,6 @@ export class CampaignProgressCard extends Phaser.GameObjects.Container {
     this.countText.setPosition(rightX, topY);
     this.progressBar.setPosition(0, barY);
     this.chapterText.setPosition(leftX, bottomY);
-    this.starText.setPosition(rightX, bottomY);
   }
 
   public override destroy(fromScene?: boolean): void {

@@ -1,7 +1,6 @@
 import {
   getChallengeModeDisplayName,
   getDifficultyDefinition,
-  MAX_STARS_PER_LEVEL,
   type ChallengeMode,
   type ChapterId,
   type LevelDefinition,
@@ -83,7 +82,7 @@ export function resolveDefaultChapterId(progressionController: ProgressionContro
 
 /**
  * Pure mapper deriving LevelSelectionViewState from authoritative ProgressionController + LevelCatalog.
- * Never unlocks levels, mutates progression, fabricates missing star data, or exposes hidden targets.
+ * Never unlocks levels, mutates progression, fabricates missing score data, or exposes hidden targets.
  */
 export function mapLevelSelectionViewState(
   input: MapLevelSelectionViewStateInput,
@@ -112,7 +111,6 @@ export function mapLevelSelectionViewState(
 
   const chapterViews: ChapterViewState[] = allChapters.map((chapter) => {
     const chapterProgress = progressionController.getChapterProgress(chapter.id);
-    const chapterStars = progressionController.getChapterStarSummary(chapter.id);
     const levels = catalog.getLevelsByChapter(chapter.id);
     const difficultyDef = getDifficultyDefinition(chapter.difficulty);
     const isCurrentChapter = chapter.id === resolvedChapterId;
@@ -146,7 +144,6 @@ export function mapLevelSelectionViewState(
         completionCount: record?.completionCount ?? 0,
         bestMoveCount: record?.bestMoveCount ?? null,
         bestElapsedMs: record?.bestElapsedMs ?? null,
-        bestStarRating: record?.bestStarRating ?? null,
         bestScore: record?.bestScore ?? null,
         prerequisiteLevelNumber: prereqLevel?.levelNumber ?? null,
         shouldAnimateUnlock: isPlayable && input.pendingUnlockLevelIds.has(level.id),
@@ -173,8 +170,6 @@ export function mapLevelSelectionViewState(
       challengeModeLabel: getChallengeModeDisplayName(chapter.challengeMode),
       totalLevels,
       completedLevels,
-      earnedStars: chapterStars?.earnedStars ?? 0,
-      maxStars: chapterStars?.maxStars ?? totalLevels * MAX_STARS_PER_LEVEL,
       completionPercentage,
       hasPlayableLevels,
       isLocked: !hasPlayableLevels,
@@ -232,7 +227,6 @@ export function mapLevelSelectionViewState(
           completionCount: record?.completionCount ?? 0,
           bestMoveCount: record?.bestMoveCount ?? null,
           bestElapsedMs: record?.bestElapsedMs ?? null,
-          bestStarRating: record?.bestStarRating ?? null,
           bestScore: record?.bestScore ?? null,
           formattedBestScore:
             record?.bestScore !== undefined ? formatScoreNumber(record.bestScore) : null,
@@ -248,8 +242,6 @@ export function mapLevelSelectionViewState(
   return Object.freeze({
     totalCampaignLevels: campaignProgress.totalLevels,
     completedCampaignLevels: campaignProgress.completedLevels,
-    totalEarnedStars: achievementSummary.totalEarnedStars,
-    maxAvailableStars: achievementSummary.maxAvailableStars,
     totalBestScore: achievementSummary.totalBestScore,
     campaignCompletionPercentage: campaignProgress.completionPercentage,
     isCampaignComplete: campaignProgress.isComplete,

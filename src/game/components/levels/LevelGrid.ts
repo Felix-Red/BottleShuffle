@@ -129,7 +129,6 @@ export class LevelGrid extends Phaser.GameObjects.Container {
     const defaultH = this.gridLayout?.cardHeight ?? 116;
 
     for (const cardState of cards) {
-      const showStars = cardState.status === 'completed' && cardState.bestStarRating !== null;
       const card = new LevelCard(this.scene, {
         x: 0,
         y: 0,
@@ -137,8 +136,6 @@ export class LevelGrid extends Phaser.GameObjects.Container {
         height: defaultH,
         levelNumber: cardState.levelNumber,
         metaText: cardState.constraintSummary,
-        stars: cardState.bestStarRating ?? 0,
-        showStars,
         status: this.mapCardStatus(cardState),
         selected: cardState.isSelected,
         focused: cardState.isFocused,
@@ -164,11 +161,10 @@ export class LevelGrid extends Phaser.GameObjects.Container {
       if (card === undefined) {
         continue;
       }
-      const showStars = cardState.status === 'completed' && cardState.bestStarRating !== null;
       card.setLevelNumber(cardState.levelNumber);
       card.setMetaText(cardState.constraintSummary);
       card.setAccentColor(this.accentHex);
-      card.setLevelState(this.mapCardStatus(cardState), cardState.bestStarRating ?? 0, showStars);
+      card.setLevelState(this.mapCardStatus(cardState));
       card.setSelected(cardState.isSelected);
       card.setFocused(cardState.isFocused);
     }

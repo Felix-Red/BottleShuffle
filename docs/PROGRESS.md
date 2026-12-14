@@ -399,3 +399,18 @@ All 20 planned engineering tasks (**Tasks 01–20**) are complete.
 - Removed the golden curved swap-arrow arch (`swapArcGraphics`) and decorative sparkle stars (`sparklesLayer`) from `HomeHero` (`src/game/components/home/HomeHero.ts`), preserving the 5-bottle hero composition, radial ambient glow, grounded shadows, ambient float, and playful tap bounce.
 - Removed the `"Swap. Match. Master."` tagline and `"CROWDARCADE"` publisher label from `HomeScene`, `HomeLayout`, `HomeConfig`, and `APP_METADATA`, collapsing the tagline spacing cleanly in both landscape and portrait layouts and updating `HomeLayout` unit tests and `docs/HOME_SCREEN.md`.
 - Note: Static release store metadata (`release/metadata/game-metadata.json`) and pre-generated promotional SVG/PNG assets under `release/promotional/` were intentionally left untouched as out-of-scope for the in-game Home screen edit.
+
+---
+
+## Star Rating System Removal
+
+- **Core Scoring & Progression (`src/core/`):**
+  - Removed `StarRating.ts` and `StarRatingCalculator.ts`, replacing them with `PerformanceTier` (`'perfect' | 'great' | 'solved'`) and `calculatePerformanceTier()` in `src/core/scoring/EfficiencyCalculator.ts` to retain tiered move-efficiency Victory titles (`"Perfect Shuffle!"`, `"Great Shuffle!"`, `"Puzzle Solved!"`) without star ratings.
+  - Removed `starRating` / `bestStarRating` / `improvedStars` / `totalEarnedStars` / `maxAvailableStars` / `isPerfectCampaign` from `AttemptResult`, `PersonalBestComparison`, `CompletionRecord`, `ProgressionEvent`, `ProgressionValidator`, `ProgressionEngine`, and `CampaignAchievementSummary` (replacing `ChapterStarSummary` with `ChapterAchievementSummary`).
+  - Kept Save Schema `v2` backwards-compatible: `SaveDataValidator` silently ignores legacy `bestStarRating` fields from older v2 saves (loading with `disposition: 'valid'` and zero repair warnings) and omits the legacy field on subsequent writes.
+- **UI, Audio & Animations:**
+  - Deleted `StarRating` (`src/design-system/components/indicators/StarRating.ts`), `StarRevealAnimator` (`src/game/animations/victory/StarRevealAnimator.ts`), `normalizeStarCount`, and `public/assets/audio/sfx/star-reveal.m4a` (along with `SFX_STAR_REVEAL`, `computeStarRevealRate`, `starRevealPitchRates`, and star-reveal audio handlers).
+  - Removed star displays across `VictoryOverlay`, `VictoryLayout`, `VictoryMilestoneBanner`, `LevelCard`, `LevelGrid`, `LevelPreviewDialog`, `ChapterProgress`, `CampaignProgressSummary`, `CampaignProgressCard`, `SettingsConfig`, and dev showcase scenes, while preserving Score, Moves, Optimal, Efficiency, Time, and clean corner completion checkmarks on `LevelCard`.
+- **Assumptions & Trade-Offs:**
+  - The yellow bottle's accessibility `'star'` emblem (`BottleSymbol`) and generic `'star'` vector icon in `IconGraphic.ts` were intentionally preserved because they are unrelated to star ratings.
+  - Pre-existing packaged release archive (`release/packages/bottle-shuffle-1.0.0-rc.1.zip`) and static store screenshots were left untouched outside this feature change.

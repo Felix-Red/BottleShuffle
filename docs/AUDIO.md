@@ -40,7 +40,7 @@ Platform audio mute (`platform.isAudioEnabled() === false` or `onAudioEnabledCha
 - **Swap Start**: Soft airy swoosh (`bottle-swap`).
 - **Swap Landing**: Single combined shelf/glass landing sound (`bottle-land`) triggered directly from `BottleSwapAnimation`'s landing milestone (`onLanding`), avoiding hardcoded timeouts.
 - **Match Delta**: Fired on swap reconciliation when counters update (`match-increase` for `+delta`, restrained `match-decrease` for `-delta`, omitted by default for `0` delta to prevent fatigue during rapid swaps — configurable via `AUDIO_CONFIG.playMatchUnchangedSound`). Suppressed on the winning swap so `victory` takes precedence cleanly.
-- **Victory & Star Reveals**: `victory` plays once per attempt. Each earned star triggers `star-reveal` via `StarRevealAnimator`'s `onStarRevealed` callback with escalating pitch rates (`1.0`, `1.12`, `1.26`). In Reduced Motion mode, a single concise `star-reveal` chime plays instead of a cascade.
+- **Victory Flourish**: `victory` plays once per completed attempt (and `level-unlock` plays once for first-time unlock/chapter/campaign milestones).
 - **Level Unlock / Milestone**: `level-unlock` plays once per newly unlocked batch or first-time progression milestone.
 
 ## Lifecycle & Concurrency Rules

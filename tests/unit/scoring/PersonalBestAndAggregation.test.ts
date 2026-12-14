@@ -17,7 +17,6 @@ describe('PersonalBestComparison', () => {
   it('identifies first completion distinctly from record improvements', () => {
     const result = comparePersonalBest(null, {
       score: 1500,
-      starRating: 3,
       moveCount: 4,
       elapsedMs: 18000,
     });
@@ -25,10 +24,8 @@ describe('PersonalBestComparison', () => {
     expect(result.isFirstCompletion).toBe(true);
     expect(result.hasAnyImprovement).toBe(false);
     expect(result.improvedScore).toBe(false);
-    expect(result.improvedStars).toBe(false);
     expect(result.previousBestScore).toBeNull();
     expect(result.bestScore).toBe(1500);
-    expect(result.bestStars).toBe(3);
   });
 
   it('updates each metric independently and never treats equal values as improvements', () => {
@@ -38,43 +35,38 @@ describe('PersonalBestComparison', () => {
       bestElapsedMs: 20000,
       completionCount: 1,
       bestScore: 1000,
-      bestStarRating: 2 as const,
       scoringPolicyVersion: 1,
     };
 
     const equalAttempt = comparePersonalBest(previous, {
       score: 1000,
-      starRating: 2,
       moveCount: 5,
       elapsedMs: 20000,
     });
     expect(equalAttempt.hasAnyImprovement).toBe(false);
 
-    // Faster time only, weaker moves/score/stars
+    // Faster time only, weaker moves/score
     const fasterOnly = comparePersonalBest(previous, {
       score: 600,
-      starRating: 1,
       moveCount: 9,
       elapsedMs: 14000,
     });
     expect(fasterOnly.hasAnyImprovement).toBe(true);
     expect(fasterOnly.improvedTime).toBe(true);
     expect(fasterOnly.improvedScore).toBe(false);
-    expect(fasterOnly.improvedStars).toBe(false);
     expect(fasterOnly.improvedMoves).toBe(false);
     expect(fasterOnly.bestScore).toBe(1000);
-    expect(fasterOnly.bestStars).toBe(2);
     expect(fasterOnly.bestMoves).toBe(5);
     expect(fasterOnly.bestElapsedMs).toBe(14000);
   });
 });
 
 describe('ProgressionEngine scoring, backwards compatibility, and achievement aggregation', () => {
-  it('preserves historical records without score/stars and adopts score/stars on next scored run', () => {
+  it('preserves historical records without score and adopts score on next scored run', () => {
     const engine = new ProgressionEngine(getDefaultLevelCatalog());
     let state = engine.createInitialState();
 
-    // Historical Task-08 style completion without score or starRating
+    // Historical Task-08 style completion without score
     const legacy = engine.recordCompletion(state, {
       levelId: 'level-001',
       attemptId: 'legacy-1',
@@ -84,33 +76,27 @@ describe('ProgressionEngine scoring, backwards compatibility, and achievement ag
     expect(legacy.accepted).toBe(true);
     state = legacy.state;
     expect(state.completedLevels['level-001']?.bestScore).toBeUndefined();
-    expect(state.completedLevels['level-001']?.bestStarRating).toBeUndefined();
 
-    // Historical record never fabricates stars
     const summaryBefore = engine.getCampaignAchievementSummary(state);
     expect(summaryBefore.completedLevels).toBe(1);
-    expect(summaryBefore.totalEarnedStars).toBe(0);
     expect(summaryBefore.totalBestScore).toBe(0);
 
-    // Scored replay populates bestScore and bestStarRating cleanly
+    // Scored replay populates bestScore cleanly
     const scored = engine.recordCompletion(state, {
       levelId: 'level-001',
       attemptId: 'scored-2',
       moveCount: 4,
       elapsedMs: 16000,
       score: 1000,
-      starRating: 3,
       scoringPolicyVersion: 1,
     });
     expect(scored.accepted).toBe(true);
     expect(scored.personalBest?.improvedScore).toBe(true);
-    expect(scored.personalBest?.improvedStars).toBe(true);
     expect(scored.state.completedLevels['level-001']?.bestScore).toBe(1000);
-    expect(scored.state.completedLevels['level-001']?.bestStarRating).toBe(3);
     expect(scored.state.completedLevels['level-001']?.bestElapsedMs).toBe(15000);
   });
 
-  it('aggregates campaign stars and best scores without duplicating replays', () => {
+  it('aggregates campaign best scores without duplicating replays', () => {
     const catalog = getDefaultLevelCatalog();
     const engine = new ProgressionEngine(catalog);
     const totalLevels = catalog.getTotalLevelCount();
@@ -122,18 +108,16 @@ describe('ProgressionEngine scoring, backwards compatibility, and achievement ag
       moveCount: 6,
       elapsedMs: 25000,
       score: 500,
-      starRating: 1,
       scoringPolicyVersion: 1,
     }).state;
 
-    // Replay level-001 with 3 stars -> upgrades best, does not double-count
+    // Replay level-001 with higher score -> upgrades best, does not double-count
     state = engine.recordCompletion(state, {
       levelId: 'level-001',
       attemptId: 'a2',
       moveCount: 3,
       elapsedMs: 18000,
       score: 1000,
-      starRating: 3,
       scoringPolicyVersion: 1,
     }).state;
 
@@ -144,7 +128,6 @@ describe('ProgressionEngine scoring, backwards compatibility, and achievement ag
       moveCount: 10,
       elapsedMs: 50000,
       score: 300,
-      starRating: 1,
       scoringPolicyVersion: 1,
     }).state;
 
@@ -154,24 +137,17 @@ describe('ProgressionEngine scoring, backwards compatibility, and achievement ag
       moveCount: 5,
       elapsedMs: 19000,
       score: 600,
-      starRating: 2,
       scoringPolicyVersion: 1,
     }).state;
 
     const summary = engine.getCampaignAchievementSummary(state);
     expect(summary.totalLevels).toBe(totalLevels);
-    expect(summary.maxAvailableStars).toBe(totalLevels * 3);
     expect(summary.completedLevels).toBe(2);
-    expect(summary.totalEarnedStars).toBe(5);
     expect(summary.totalBestScore).toBe(1600);
-    expect(summary.threeStarCount).toBe(1);
-    expect(summary.twoStarCount).toBe(1);
-    expect(summary.oneStarCount).toBe(0);
     expect(summary.isCampaignComplete).toBe(false);
-    expect(summary.isPerfectCampaign).toBe(false);
   });
 
-  it('derives maxAvailableStars dynamically for expanded multi-chapter catalogues (e.g. 7 chapters / 55 levels)', () => {
+  it('derives chapter and campaign totals dynamically for expanded multi-chapter catalogues (e.g. 7 chapters / 55 levels)', () => {
     const base = getDefaultLevelCatalog();
     const baseChapters = [...base.getAllChapters()];
     const baseLevels = [...base.getAllLevels()];
@@ -216,11 +192,10 @@ describe('ProgressionEngine scoring, backwards compatibility, and achievement ag
     const summary = engine.getCampaignAchievementSummary(state);
 
     expect(summary.totalLevels).toBe(55);
-    expect(summary.maxAvailableStars).toBe(165);
-    expect(engine.getChapterStarSummary(state, extraChapter.id)?.maxStars).toBe(15);
+    expect(engine.getChapterAchievementSummary(state, extraChapter.id)?.totalLevels).toBe(5);
   });
 
-  it('rejects invalid score or star rating values in ProgressionEngine', () => {
+  it('rejects invalid score values in ProgressionEngine', () => {
     const engine = new ProgressionEngine(getDefaultLevelCatalog());
     const state = engine.createInitialState();
 
@@ -230,21 +205,9 @@ describe('ProgressionEngine scoring, backwards compatibility, and achievement ag
       moveCount: 3,
       elapsedMs: 10000,
       score: 0,
-      starRating: 3,
     });
     expect(badScore.accepted).toBe(false);
     expect(badScore.rejectionReason).toBe('INVALID_SCORE');
-
-    const badStar = engine.recordCompletion(state, {
-      levelId: 'level-001',
-      attemptId: 'bad-star',
-      moveCount: 3,
-      elapsedMs: 10000,
-      score: 1000,
-      starRating: 4 as unknown as 3,
-    });
-    expect(badStar.accepted).toBe(false);
-    expect(badStar.rejectionReason).toBe('INVALID_STAR_RATING');
   });
 });
 

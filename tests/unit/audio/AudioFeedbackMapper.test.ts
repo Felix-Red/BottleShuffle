@@ -17,7 +17,6 @@ import type {
 import { AUDIO_CATALOG } from '../../../src/services/audio/AudioCatalog';
 import {
   computeSelectPitchRate,
-  computeStarRevealRate,
   mapMatchDeltaToFeedback,
 } from '../../../src/services/audio/AudioFeedbackMapper';
 import { AudioService } from '../../../src/services/audio/AudioService';
@@ -136,14 +135,7 @@ describe('AudioFeedbackMapper', () => {
     });
   });
 
-  it('computes escalating star reveal pitch rates and bounded selection pitch variation', () => {
-    const r0 = computeStarRevealRate(0);
-    const r1 = computeStarRevealRate(1);
-    const r2 = computeStarRevealRate(2);
-    expect(r0).toBeLessThan(r1);
-    expect(r1).toBeLessThan(r2);
-    expect(computeStarRevealRate(99)).toBe(r2);
-
+  it('computes bounded selection pitch variation', () => {
     const low = computeSelectPitchRate(0);
     const high = computeSelectPitchRate(1);
     expect(low).toBeGreaterThanOrEqual(0.96);
@@ -254,26 +246,9 @@ describe('GameplayAudioController', () => {
     );
     expect(hapticBackend.patterns).toEqual([15, [30, 40, 30]]);
 
-    // Sequential star reveals escalate pitch
-    controller.handleStarRevealed(0);
-    controller.handleStarRevealed(1);
-    controller.handleStarRevealed(2);
-    const starEvents = audioBackend.events.filter(
-      (e) => e.key === AUDIO_ASSET_KEYS.SFX_STAR_REVEAL,
-    );
-    expect(starEvents).toHaveLength(3);
-    expect(starEvents[0]?.rate).toBeLessThan(starEvents[1]?.rate ?? 0);
-    expect(starEvents[1]?.rate).toBeLessThan(starEvents[2]?.rate ?? 0);
-
-    // Reduced-motion star summary plays once per attempt
+    // Resetting for attempt 2 ignores stale transitions from attempt 1
     controller.resetForAttempt(2);
     nowMs += 300;
-    controller.handleReducedMotionStarsPresented(2, 2);
-    controller.handleReducedMotionStarsPresented(2, 2);
-    const allStars = audioBackend.events.filter((e) => e.key === AUDIO_ASSET_KEYS.SFX_STAR_REVEAL);
-    expect(allStars).toHaveLength(4);
-
-    // Stale transition from attempt 1 is ignored during attempt 2
     const before = audioBackend.events.length;
     controller.handleSwapLanding(99, 1);
     controller.handleSwapReconciled(makeSwapTransition({ transitionId: 99, attemptId: 1 }));

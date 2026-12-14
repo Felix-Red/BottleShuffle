@@ -145,16 +145,10 @@ export class ChapterProgress extends Phaser.GameObjects.Container {
         }),
       );
 
-      const starSuffix =
-        ch.maxStars > 0
-          ? narrow
-            ? ` ★${String(ch.earnedStars)}/${String(ch.maxStars)}`
-            : `  ·  ★ ${String(ch.earnedStars)}/${String(ch.maxStars)}`
-          : '';
       this.countText.setText(
         narrow
-          ? `${String(ch.completedLevels)}/${String(ch.totalLevels)}${starSuffix}`
-          : `${String(ch.completedLevels)} / ${String(ch.totalLevels)}${starSuffix}`,
+          ? `${String(ch.completedLevels)}/${String(ch.totalLevels)}`
+          : `${String(ch.completedLevels)} / ${String(ch.totalLevels)}`,
       );
       this.countText.setStyle(
         createTextStyle(Typography.LabelMedium, {

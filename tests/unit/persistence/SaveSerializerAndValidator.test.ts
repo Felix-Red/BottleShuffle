@@ -129,7 +129,6 @@ describe('SaveDataValidator', () => {
             bestMoveCount: 2,
             bestElapsedMs: 12000,
             bestScore: 1000,
-            bestStarRating: 3,
           },
           'level-999': {
             completionCount: 1,
@@ -141,7 +140,6 @@ describe('SaveDataValidator', () => {
             completionCount: 1,
             bestMoveCount: 3,
             bestElapsedMs: 9000,
-            bestStarRating: 2,
           },
         },
         lastPlayedLevelId: 'level-999',
@@ -170,7 +168,53 @@ describe('SaveDataValidator', () => {
     expect(res.repairs.length).toBeGreaterThanOrEqual(4);
   });
 
-  it('drops individual completion records with invalid counts, stars, scores, moves, or times', () => {
+  it('accepts legacy v2 saves containing bestStarRating without errors and strips the legacy field', () => {
+    const legacyWithStars = {
+      ...createEmptySaveFixture(),
+      progression: {
+        completedLevels: {
+          'level-001': {
+            completionCount: 2,
+            bestMoveCount: 2,
+            bestElapsedMs: 11000,
+            bestScore: 1000,
+            bestStarRating: 3,
+            scoringPolicyVersion: 1,
+          },
+          'level-002': {
+            completionCount: 1,
+            bestMoveCount: 4,
+            bestElapsedMs: 18500,
+            bestScore: 860,
+            bestStarRating: 2,
+            scoringPolicyVersion: 1,
+          },
+        },
+        lastPlayedLevelId: 'level-002',
+      },
+    };
+
+    const res = validateSaveData(legacyWithStars, catalog);
+    expect(res.valid).toBe(true);
+    expect(res.disposition).toBe('valid');
+    expect(res.errors).toHaveLength(0);
+    expect(res.repairs).toHaveLength(0);
+    expect(res.data?.progression.completedLevels['level-001']).toEqual({
+      completionCount: 2,
+      bestMoveCount: 2,
+      bestElapsedMs: 11000,
+      bestScore: 1000,
+      scoringPolicyVersion: 1,
+    });
+    expect(
+      Object.prototype.hasOwnProperty.call(
+        res.data?.progression.completedLevels['level-001'],
+        'bestStarRating',
+      ),
+    ).toBe(false);
+  });
+
+  it('drops individual completion records with invalid counts, scores, moves, or times', () => {
     const candidate = {
       ...createEmptySaveFixture(),
       progression: {
@@ -191,12 +235,6 @@ describe('SaveDataValidator', () => {
             bestElapsedMs: -50, // invalid
           },
           'level-004': {
-            completionCount: 1,
-            bestMoveCount: 2,
-            bestElapsedMs: 1000,
-            bestStarRating: 5, // invalid
-          },
-          'level-005': {
             completionCount: 1,
             bestMoveCount: 2,
             bestElapsedMs: 1000,

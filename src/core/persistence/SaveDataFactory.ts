@@ -43,7 +43,6 @@ export function freezeSaveData(
       bestMoveCount: record.bestMoveCount,
       bestElapsedMs: record.bestElapsedMs,
       ...(record.bestScore !== undefined ? { bestScore: record.bestScore } : {}),
-      ...(record.bestStarRating !== undefined ? { bestStarRating: record.bestStarRating } : {}),
       ...(record.scoringPolicyVersion !== undefined
         ? { scoringPolicyVersion: record.scoringPolicyVersion }
         : {}),

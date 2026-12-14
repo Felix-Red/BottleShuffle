@@ -31,9 +31,8 @@ All audio assets in `public/assets/audio/` are **100% original works** procedura
 | `match-decrease.m4a`    | `audio:sfx:match-decrease`    | 0.250 s  | AAC 96 kbps Mono | 5,867 bytes (5.7 KB) |
 | `match-unchanged.m4a`   | `audio:sfx:match-unchanged`   | 0.085 s  | AAC 96 kbps Mono | 4,557 bytes (4.5 KB) |
 | `level-unlock.m4a`      | `audio:sfx:level-unlock`      | 0.420 s  | AAC 96 kbps Mono | 7,168 bytes (7.0 KB) |
-| `star-reveal.m4a`       | `audio:sfx:star-reveal`       | 0.280 s  | AAC 96 kbps Mono | 5,649 bytes (5.5 KB) |
 | `victory.m4a`           | `audio:sfx:victory`           | 0.960 s  | AAC 96 kbps Mono | 9,737 bytes (9.5 KB) |
 | `tutorial-complete.m4a` | `audio:sfx:tutorial-complete` | 0.680 s  | AAC 96 kbps Mono | 8,419 bytes (8.2 KB) |
 
-**Total SFX:** 79,101 bytes (**77.2 KB**)  
-**Combined Audio Footprint:** 293,051 bytes (**286.2 KB**)
+**Total SFX:** 73,452 bytes (**71.7 KB**)  
+**Combined Audio Footprint:** 287,402 bytes (**280.7 KB**)

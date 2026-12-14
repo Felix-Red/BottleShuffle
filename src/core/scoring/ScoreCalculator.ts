@@ -2,7 +2,7 @@ import type { LevelId } from '../levels/LevelId';
 import type { AttemptResult, ScoredGameplayMode } from '../models/AttemptResult';
 import type { DifficultyId } from '../models/Difficulty';
 import type { ScoreBreakdown } from '../models/ScoreBreakdown';
-import { calculateMoveEfficiency } from './EfficiencyCalculator';
+import { calculateMoveEfficiency, calculatePerformanceTier } from './EfficiencyCalculator';
 import { DEFAULT_SCORING_CONFIG, type ScoringConfig } from './ScoringConfig';
 import {
   assertValidDifficultyMultiplier,
@@ -10,7 +10,6 @@ import {
   assertValidMoveMetrics,
   assertValidScoringConfig,
 } from './ScoreValidator';
-import { calculateStarRating } from './StarRatingCalculator';
 
 export interface ScoreCalculationInput {
   readonly difficulty: DifficultyId;
@@ -71,7 +70,11 @@ export function createAttemptResult(
     },
     config,
   );
-  const starRating = calculateStarRating(input.minimumRequiredSwaps, input.actualMoves, config);
+  const performanceTier = calculatePerformanceTier(
+    input.minimumRequiredSwaps,
+    input.actualMoves,
+    config,
+  );
 
   return Object.freeze({
     attemptId: input.attemptId,
@@ -85,7 +88,7 @@ export function createAttemptResult(
     extraMoves: input.actualMoves - input.minimumRequiredSwaps,
     elapsedMs: normalizedElapsedMs,
     moveEfficiency: breakdown.moveEfficiency,
-    starRating,
+    performanceTier,
     totalScore: breakdown.totalScore,
     isOptimalSolution: input.actualMoves === input.minimumRequiredSwaps,
     scoringPolicyVersion: config.scoringPolicyVersion,

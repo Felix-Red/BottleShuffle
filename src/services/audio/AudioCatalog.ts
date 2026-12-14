@@ -168,18 +168,6 @@ export const AUDIO_CATALOG: readonly AudioCatalogEntry[] = Object.freeze([
     loadTier: 'essential',
   },
   {
-    id: AUDIO_ASSET_KEYS.SFX_STAR_REVEAL,
-    displayName: 'Star Reveal',
-    path: './assets/audio/sfx/star-reveal.m4a',
-    channel: 'celebration',
-    defaultVolume: 0.92,
-    loop: false,
-    cooldownMs: 40,
-    maxConcurrent: 3,
-    priority: 88,
-    loadTier: 'essential',
-  },
-  {
     id: AUDIO_ASSET_KEYS.SFX_VICTORY,
     displayName: 'Victory Flourish',
     path: './assets/audio/sfx/victory.m4a',

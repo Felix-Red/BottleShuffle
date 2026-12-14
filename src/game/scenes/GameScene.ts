@@ -597,12 +597,6 @@ export class GameScene extends Phaser.Scene {
           this.gameplayAudio?.stopObsoleteAudio();
           this.returnToHome();
         },
-        onStarRevealed: (starIndex) => {
-          this.gameplayAudio?.handleStarRevealed(starIndex);
-        },
-        onReducedMotionStarsPresented: (earnedStars) => {
-          this.gameplayAudio?.handleReducedMotionStarsPresented(earnedStars, this.lastAttemptId);
-        },
       },
     });
 

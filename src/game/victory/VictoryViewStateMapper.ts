@@ -4,7 +4,6 @@ import {
   type AttemptResult,
   type CampaignAchievementSummary,
   type ChapterId,
-  type ChapterStarSummary,
   type LevelCatalog,
   type LevelId,
   type PersonalBestComparison,
@@ -31,7 +30,6 @@ export interface MapVictoryViewStateInput {
   readonly progressionEvents: readonly ProgressionEvent[];
   readonly personalBest: PersonalBestComparison | null;
   readonly campaignSummary: CampaignAchievementSummary | null;
-  readonly chapterStarSummary: ChapterStarSummary | null;
   readonly catalog: LevelCatalog | null;
 }
 
@@ -54,9 +52,6 @@ function buildPersonalBestBadge(
   }
 
   const improvements: string[] = [];
-  if (comparison.improvedStars) {
-    improvements.push('Rating');
-  }
   if (comparison.improvedScore) {
     improvements.push('Score');
   }
@@ -68,13 +63,11 @@ function buildPersonalBestBadge(
   }
 
   if (improvements.length === 1) {
-    const single = comparison.improvedStars
-      ? VICTORY_CONFIG.copy.newBestStarsBadge
-      : comparison.improvedScore
-        ? VICTORY_CONFIG.copy.newBestScoreBadge
-        : comparison.improvedMoves
-          ? VICTORY_CONFIG.copy.newBestMovesBadge
-          : VICTORY_CONFIG.copy.newBestTimeBadge;
+    const single = comparison.improvedScore
+      ? VICTORY_CONFIG.copy.newBestScoreBadge
+      : comparison.improvedMoves
+        ? VICTORY_CONFIG.copy.newBestMovesBadge
+        : VICTORY_CONFIG.copy.newBestTimeBadge;
     return Object.freeze({
       headline: single,
       details: null,
@@ -89,7 +82,7 @@ function buildPersonalBestBadge(
 
 /**
  * Pure mapper assembling immutable VictoryViewState from authoritative domain models.
- * Never calculates scores, stars, or unlock eligibility independently.
+ * Never calculates scores, tiers, or unlock eligibility independently.
  */
 export function mapVictoryViewState(input: MapVictoryViewStateInput): VictoryViewState {
   const { attemptResult, progressionEvents, personalBest, campaignSummary, catalog } = input;
@@ -118,8 +111,6 @@ export function mapVictoryViewState(input: MapVictoryViewStateInput): VictoryVie
     chapterCompletion = Object.freeze({
       chapterId: chapterCompletedEvent.chapterId,
       chapterName: chapterCompletedEvent.chapterName,
-      earnedStars: input.chapterStarSummary?.earnedStars ?? 0,
-      maxStars: input.chapterStarSummary?.maxStars ?? 0,
       nextChapterName: nextChapter?.displayName ?? null,
       nextChapterDifficulty: nextDiffName,
       nextChapterBottleCount: nextChapter?.bottleCount ?? null,
@@ -132,12 +123,8 @@ export function mapVictoryViewState(input: MapVictoryViewStateInput): VictoryVie
       ? Object.freeze({
           completedLevels: campaignSummary.completedLevels,
           totalLevels: campaignSummary.totalLevels,
-          totalEarnedStars: campaignSummary.totalEarnedStars,
-          maxAvailableStars: campaignSummary.maxAvailableStars,
           totalBestScore: campaignSummary.totalBestScore,
           formattedTotalBestScore: formatScoreNumber(campaignSummary.totalBestScore),
-          threeStarCount: campaignSummary.threeStarCount,
-          isPerfectCampaign: campaignSummary.isPerfectCampaign,
         })
       : null;
 
@@ -150,7 +137,7 @@ export function mapVictoryViewState(input: MapVictoryViewStateInput): VictoryVie
   const title =
     campaignCompletion !== null
       ? VICTORY_CONFIG.copy.campaignMasterTitle
-      : VICTORY_CONFIG.titlesByRating[attemptResult.starRating];
+      : VICTORY_CONFIG.titlesByTier[attemptResult.performanceTier];
 
   let primaryActionKind: VictoryPrimaryActionKind;
   let primaryActionLabel: string;
@@ -174,7 +161,7 @@ export function mapVictoryViewState(input: MapVictoryViewStateInput): VictoryVie
     attemptResult,
     completionLabel,
     title,
-    earnedStars: attemptResult.starRating,
+    performanceTier: attemptResult.performanceTier,
     isOptimalSolution: attemptResult.isOptimalSolution,
     totalScore: attemptResult.totalScore,
     formattedScore: formatScoreNumber(attemptResult.totalScore),

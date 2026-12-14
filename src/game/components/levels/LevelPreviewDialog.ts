@@ -9,7 +9,6 @@ import {
   drawIcon,
   Modal,
   SemanticShapes,
-  StarRating,
   Typography,
   type GameTheme,
 } from '../../../design-system';
@@ -195,19 +194,6 @@ export class LevelPreviewDialog {
         )
         .setOrigin(0, 0.5);
       content.add(heading);
-
-      if (preview.bestStarRating !== null) {
-        const starRow = new StarRating(this.scene, {
-          x: panelW / 2 - 44,
-          y: panelY - 18,
-          rating: preview.bestStarRating,
-          maxStars: 3,
-          starSize: 16,
-          spacing: 4,
-          theme: this.theme,
-        });
-        content.add(starRow);
-      }
 
       const statsParts: string[] = [];
       if (preview.formattedBestScore !== null) {

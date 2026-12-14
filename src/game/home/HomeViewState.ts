@@ -16,8 +16,6 @@ export interface HomeViewState {
   readonly recommendedChapterOrder: number | null;
   readonly completedLevelCount: number;
   readonly totalLevelCount: number;
-  readonly totalEarnedStars: number;
-  readonly maxAvailableStars: number;
   readonly totalBestScore: number;
   readonly completionPercentage: number;
   readonly isCampaignComplete: boolean;

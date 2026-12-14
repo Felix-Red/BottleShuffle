@@ -176,7 +176,6 @@ describe('RewardedAdService & LevelTransitionCoordinator', () => {
         moveCount: 3,
         elapsedMs: 9000,
         score: 1000,
-        starRating: 3,
         scoringPolicyVersion: 1,
       });
     }

@@ -37,9 +37,6 @@ export interface VictoryLayoutMetrics {
   readonly panelRect: VictoryRect;
   readonly contentWidth: number;
   readonly labelPosition: VictoryPoint;
-  readonly starsPosition: VictoryPoint;
-  readonly starSize: number;
-  readonly starSpacing: number;
   readonly titlePosition: VictoryPoint;
   readonly titleFontScale: number;
   readonly optimalBadgePosition: VictoryPoint;
@@ -113,17 +110,42 @@ function computeCompactLandscapeLayout(
   const topY = -panelHeight / 2 + padY;
   const bottomY = panelHeight / 2 - padY;
 
-  // Left column: label, stars, title (+ optional optimal badge), score, optional PB
-  const labelY = topY + (isUltraShort ? 8 : 10);
-  const starSize = isUltraShort ? 28 : 34;
-  const starSpacing = isUltraShort ? 6 : 8;
-  const starsY = labelY + (isUltraShort ? 28 : 34);
-  const titleY = starsY + (isUltraShort ? 32 : 38);
-  const optimalBadgeY = titleY + (isUltraShort ? 22 : 24);
-  const scoreY = options.hasOptimalBadge
-    ? optimalBadgeY + (isUltraShort ? 34 : 42)
-    : titleY + (isUltraShort ? 38 : 46);
-  const pbY = Math.min(bottomY - 12, scoreY + (isUltraShort ? 34 : 44));
+  // Left column: label, title (+ optional optimal badge), score, optional PB — vertically centred
+  const labelH = isUltraShort ? 14 : 16;
+  const titleH = isUltraShort ? 24 : 28;
+  const optimalH = options.hasOptimalBadge ? (isUltraShort ? 20 : 22) : 0;
+  const scoreH = isUltraShort ? 44 : 54;
+  const pbH = options.hasPersonalBest ? (isUltraShort ? 22 : 26) : 0;
+  const gLabelTitle = isUltraShort ? 6 : 8;
+  const gTitleOptimal = isUltraShort ? 4 : 6;
+  const gBeforeScore = isUltraShort ? 10 : 14;
+  const gScorePb = isUltraShort ? 8 : 12;
+
+  const leftStackH =
+    labelH +
+    gLabelTitle +
+    titleH +
+    (options.hasOptimalBadge ? gTitleOptimal + optimalH : 0) +
+    gBeforeScore +
+    scoreH +
+    (options.hasPersonalBest ? gScorePb + pbH : 0);
+
+  let leftY = Math.max(topY, (topY + bottomY - leftStackH) / 2);
+  const labelY = leftY + labelH / 2;
+  leftY += labelH + gLabelTitle;
+
+  const titleY = leftY + titleH / 2;
+  leftY += titleH + (options.hasOptimalBadge ? gTitleOptimal : gBeforeScore);
+
+  const optimalBadgeY = leftY + optimalH / 2;
+  if (options.hasOptimalBadge) {
+    leftY += optimalH + gBeforeScore;
+  }
+
+  const scoreY = leftY + scoreH / 2;
+  leftY += scoreH + gScorePb;
+
+  const pbY = Math.min(bottomY - pbH / 2, leftY + pbH / 2);
 
   // Right column: stats (2x2), optional milestone banner, primary CTA, secondary buttons row
   const buttonHeight = Math.max(44, isUltraShort ? 44 : Dimens.MinTouchTarget);
@@ -179,9 +201,6 @@ function computeCompactLandscapeLayout(
     },
     contentWidth: innerWidth,
     labelPosition: { x: leftCenterX, y: Math.round(labelY) },
-    starsPosition: { x: leftCenterX, y: Math.round(starsY) },
-    starSize,
-    starSpacing,
     titlePosition: { x: leftCenterX, y: Math.round(titleY) },
     titleFontScale: isUltraShort ? 0.78 : 0.84,
     optimalBadgePosition: { x: leftCenterX, y: Math.round(optimalBadgeY) },
@@ -233,8 +252,6 @@ function computeSingleColumnLayout(
   const padY = isUltraTightPortrait ? Dimens.Space12 : isTight ? Dimens.Space16 : Dimens.Space24;
   const contentWidth = panelWidth - padX * 2;
 
-  const starSize = isUltraTightPortrait ? 26 : isTight ? 34 : isPortrait ? 40 : 44;
-  const starSpacing = isUltraTightPortrait ? 8 : isTight ? 10 : 12;
   const primaryButtonHeight = Math.max(44, isUltraTightPortrait ? 44 : isTight ? 46 : 52);
   const secondaryButtonHeight = Math.max(44, isTight ? 44 : 46);
   const statsColumns: 2 | 4 = contentWidth < 340 ? 2 : 4;
@@ -255,21 +272,20 @@ function computeSingleColumnLayout(
           : 60;
 
   const labelH = isUltraTightPortrait ? 14 : 18;
-  const starsH = starSize + 4;
   const titleH = isUltraTightPortrait ? 24 : isTight ? 28 : 34;
   const optimalH = options.hasOptimalBadge ? (isUltraTightPortrait ? 20 : 24) : 0;
   const scoreH = isUltraTightPortrait ? 40 : isTight ? 52 : 62;
   const pbH = options.hasPersonalBest ? (isUltraTightPortrait ? 20 : isTight ? 26 : 30) : 0;
+  const buttonGap = isUltraTightPortrait ? Dimens.Space6 : Dimens.Space10;
 
   const sectionCount =
-    5 +
+    4 +
     (options.hasOptimalBadge ? 1 : 0) +
     (options.hasPersonalBest ? 1 : 0) +
     (options.hasMilestoneBanner ? 1 : 0);
 
   const rawContentSum =
     labelH +
-    starsH +
     titleH +
     optimalH +
     scoreH +
@@ -280,32 +296,26 @@ function computeSingleColumnLayout(
     secondaryButtonHeight;
 
   const maxPanelHeight = modalBox.maxHeight;
-  const defaultGap = isUltraTightPortrait ? 4 : isTight ? 8 : 12;
-  const availableForGaps = maxPanelHeight - padY * 2 - rawContentSum;
+  const defaultGap = isUltraTightPortrait ? 6 : isTight ? 10 : 14;
+  const availableForGaps = maxPanelHeight - padY * 2 - rawContentSum - buttonGap;
   const verticalGap = Math.max(
-    isUltraTightPortrait ? 3 : 5,
+    isUltraTightPortrait ? 4 : 6,
     Math.min(defaultGap, Math.floor(availableForGaps / Math.max(1, sectionCount))),
   );
 
   const panelHeight = Math.min(
     maxPanelHeight,
-    padY * 2 +
-      rawContentSum +
-      verticalGap * sectionCount +
-      (isUltraTightPortrait ? 2 : Dimens.Space6),
+    padY * 2 + rawContentSum + verticalGap * sectionCount + buttonGap,
   );
 
   // Stack top-to-bottom centred inside the panel
   let cursorY = -panelHeight / 2 + padY;
 
   const labelY = cursorY + labelH / 2;
-  cursorY += labelH + verticalGap;
-
-  const starsY = cursorY + starsH / 2;
-  cursorY += starsH + Math.max(3, verticalGap - 2);
+  cursorY += labelH + Math.max(4, verticalGap - 2);
 
   const titleY = cursorY + titleH / 2;
-  cursorY += titleH + (options.hasOptimalBadge ? (isUltraTightPortrait ? 3 : 6) : verticalGap);
+  cursorY += titleH + (options.hasOptimalBadge ? (isUltraTightPortrait ? 4 : 6) : verticalGap);
 
   const optimalBadgeY = cursorY + optimalH / 2;
   if (options.hasOptimalBadge) {
@@ -313,7 +323,7 @@ function computeSingleColumnLayout(
   }
 
   const scoreY = cursorY + scoreH / 2;
-  cursorY += scoreH + (options.hasPersonalBest ? Math.max(3, verticalGap - 4) : verticalGap);
+  cursorY += scoreH + (options.hasPersonalBest ? Math.max(4, verticalGap - 4) : verticalGap);
 
   const pbY = cursorY + pbH / 2;
   if (options.hasPersonalBest) {
@@ -325,7 +335,6 @@ function computeSingleColumnLayout(
 
   // Anchor buttons cleanly to the bottom of the panel
   const bottomY = panelHeight / 2 - padY;
-  const buttonGap = isUltraTightPortrait ? Dimens.Space6 : Dimens.Space10;
   const secondaryRowY = bottomY - secondaryButtonHeight / 2;
   const primaryButtonY =
     secondaryRowY - secondaryButtonHeight / 2 - buttonGap - primaryButtonHeight / 2;
@@ -371,9 +380,6 @@ function computeSingleColumnLayout(
     },
     contentWidth,
     labelPosition: { x: 0, y: Math.round(labelY) },
-    starsPosition: { x: 0, y: Math.round(starsY) },
-    starSize,
-    starSpacing,
     titlePosition: { x: 0, y: Math.round(titleY) },
     titleFontScale: isUltraTightPortrait ? 0.78 : isTight ? 0.86 : 1,
     optimalBadgePosition: { x: 0, y: Math.round(optimalBadgeY) },

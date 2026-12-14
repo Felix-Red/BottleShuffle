@@ -90,7 +90,6 @@ describe('PauseSettingsFlow end-to-end player journeys', () => {
         moveCount: 2,
         elapsedMs: 11_000,
         score: 1000,
-        starRating: 3,
         scoringPolicyVersion: 1,
       });
     }
@@ -133,9 +132,9 @@ describe('PauseSettingsFlow end-to-end player journeys', () => {
     expect(afterRestart.attemptId).toBe(initialAttemptId + 1);
     expect(gc.getElapsedMs()).toBe(0);
 
-    // Historical 3-star record is 100% preserved
-    expect(progression.getCompletionRecord('level-001')?.bestStarRating).toBe(3);
+    // Historical completion record is 100% preserved
     expect(progression.getCompletionRecord('level-001')?.bestScore).toBe(1000);
+    expect(progression.getCompletionRecord('level-001')?.bestMoveCount).toBe(2);
 
     gc.dispose();
   });
@@ -165,9 +164,9 @@ describe('PauseSettingsFlow end-to-end player journeys', () => {
     expect(gc.confirmExit()).toBe(false);
     expect(onExitConfirmed).toHaveBeenCalledTimes(1);
 
-    // Incomplete abandoned attempt awards zero completions/stars
+    // Incomplete abandoned attempt awards zero completions/scores
     expect(progression.getCampaignProgress().completedLevels).toBe(0);
-    expect(progression.getCampaignAchievementSummary().totalEarnedStars).toBe(0);
+    expect(progression.getCampaignAchievementSummary().totalBestScore).toBe(0);
 
     gc.dispose();
   });

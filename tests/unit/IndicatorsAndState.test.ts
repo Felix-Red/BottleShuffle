@@ -6,7 +6,6 @@ import {
 import {
   normalizeMatchState,
   normalizeProgress,
-  normalizeStarCount,
 } from '../../src/design-system/components/indicators/indicatorMath';
 
 describe('Indicator validation helpers', () => {
@@ -83,14 +82,6 @@ describe('Indicator validation helpers', () => {
       isComplete: false,
       formatted: '0/1',
     });
-  });
-
-  it('clamps star ratings to 0..maxStars', () => {
-    expect(normalizeStarCount(0)).toBe(0);
-    expect(normalizeStarCount(2)).toBe(2);
-    expect(normalizeStarCount(5)).toBe(3);
-    expect(normalizeStarCount(-2)).toBe(0);
-    expect(normalizeStarCount(Number.NaN)).toBe(0);
   });
 });
 

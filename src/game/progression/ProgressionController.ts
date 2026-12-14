@@ -6,9 +6,8 @@ import {
   type CampaignProgress,
   type ChapterId,
   type ChapterProgress,
-  type ChapterStarSummary,
+  type ChapterAchievementSummary,
   type CompletionRecord,
-  type EarnedStarRating,
   type LevelCatalog,
   type LevelDefinition,
   type LevelId,
@@ -125,8 +124,8 @@ export class ProgressionController {
     return this.engine.getCampaignAchievementSummary(this.state);
   }
 
-  public getChapterStarSummary(chapterId: ChapterId): ChapterStarSummary | undefined {
-    return this.engine.getChapterStarSummary(this.state, chapterId);
+  public getChapterAchievementSummary(chapterId: ChapterId): ChapterAchievementSummary | undefined {
+    return this.engine.getChapterAchievementSummary(this.state, chapterId);
   }
 
   public getNextPlayableLevelAfter(levelId: LevelId): LevelDefinition | undefined {
@@ -210,7 +209,6 @@ export class ProgressionController {
     readonly moveCount: number;
     readonly elapsedMs: number;
     readonly score?: number;
-    readonly starRating?: EarnedStarRating;
     readonly scoringPolicyVersion?: number;
   }): ProgressionTransitionResult {
     if (this.activeAttempt?.attemptId !== params.attemptId) {
@@ -237,7 +235,6 @@ export class ProgressionController {
       moveCount: params.moveCount,
       elapsedMs: params.elapsedMs,
       ...(params.score !== undefined ? { score: params.score } : {}),
-      ...(params.starRating !== undefined ? { starRating: params.starRating } : {}),
       ...(params.scoringPolicyVersion !== undefined
         ? { scoringPolicyVersion: params.scoringPolicyVersion }
         : {}),

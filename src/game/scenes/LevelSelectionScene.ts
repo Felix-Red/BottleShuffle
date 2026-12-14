@@ -264,8 +264,6 @@ export class LevelSelectionScene extends Phaser.Scene {
       state.totalCampaignLevels,
       state.isCampaignComplete,
       false,
-      state.totalEarnedStars,
-      state.maxAvailableStars,
     );
     this.header?.setBackEnabled(state.canNavigate);
 
