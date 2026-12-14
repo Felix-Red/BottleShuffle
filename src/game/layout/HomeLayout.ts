@@ -30,19 +30,12 @@ export interface HomeLayout {
   readonly profile: LayoutProfile;
   readonly isCompact: boolean;
   readonly contentBounds: ContentBounds;
-  readonly publisher: { readonly x: number; readonly y: number; readonly visible: boolean };
   readonly settings: { readonly x: number; readonly y: number; readonly size: number };
   readonly logo: {
     readonly x: number;
     readonly y: number;
     readonly scale: number;
     readonly height: number;
-  };
-  readonly tagline: {
-    readonly x: number;
-    readonly y: number;
-    readonly maxWidth: number;
-    readonly visible: boolean;
   };
   readonly hero: {
     readonly x: number;
@@ -111,24 +104,19 @@ export function calculateHomeLayout(input: HomeLayoutInput): HomeLayout {
         : Math.min(1.06, Math.max(0.76, Math.min(controlWidth / 390, effectiveH / 680)));
     const logoHeight = Math.round(108 * logoScale);
 
-    const showTagline = !isShort || effectiveH >= 365;
-    const taglineH = showTagline ? (isShort ? 20 : 26) : 0;
     const primaryH = isUltraShort ? 50 : isShort ? 56 : 74;
     const secondaryH = isUltraShort ? 44 : isShort ? 46 : 52;
     const secondaryGap = isUltraShort ? Dimens.Space8 : Dimens.Space12;
     const secondaryW = Math.floor((controlWidth - secondaryGap) / 2);
     const progressH = isUltraShort ? 64 : isShort ? 74 : 96;
 
-    const gapLogoToTag = showTagline ? (isShort ? 4 : 8) : 0;
-    const gapTagToPrimary = isUltraShort ? 8 : isShort ? 12 : 26;
+    const gapLogoToPrimary = isUltraShort ? 8 : isShort ? 12 : 26;
     const gapPrimaryToSec = isUltraShort ? 8 : isShort ? 10 : 14;
     const gapSecToProg = isUltraShort ? 8 : isShort ? 10 : 18;
 
     const stackHeight =
       logoHeight +
-      gapLogoToTag +
-      taglineH +
-      gapTagToPrimary +
+      gapLogoToPrimary +
       primaryH +
       gapPrimaryToSec +
       secondaryH +
@@ -145,10 +133,7 @@ export function calculateHomeLayout(input: HomeLayoutInput): HomeLayout {
     );
 
     const logoY = Math.round(stackTop + logoHeight / 2);
-    const taglineY = Math.round(stackTop + logoHeight + gapLogoToTag + taglineH / 2);
-    const primaryY = Math.round(
-      stackTop + logoHeight + gapLogoToTag + taglineH + gapTagToPrimary + primaryH / 2,
-    );
+    const primaryY = Math.round(stackTop + logoHeight + gapLogoToPrimary + primaryH / 2);
     const secondaryY = Math.round(primaryY + primaryH / 2 + gapPrimaryToSec + secondaryH / 2);
     const progressY = Math.round(secondaryY + secondaryH / 2 + gapSecToProg + progressH / 2);
 
@@ -170,11 +155,6 @@ export function calculateHomeLayout(input: HomeLayoutInput): HomeLayout {
       profile,
       isCompact,
       contentBounds,
-      publisher: {
-        x: originLeft + Dimens.Space4,
-        y: settingsY,
-        visible: !isShort || effectiveH >= 380,
-      },
       settings: {
         x: settingsX,
         y: settingsY,
@@ -185,12 +165,6 @@ export function calculateHomeLayout(input: HomeLayoutInput): HomeLayout {
         y: logoY,
         scale: logoScale,
         height: logoHeight,
-      },
-      tagline: {
-        x: leftCenterX,
-        y: taglineY,
-        maxWidth: controlWidth,
-        visible: showTagline,
       },
       hero: {
         x: rightCenterX,
@@ -228,7 +202,7 @@ export function calculateHomeLayout(input: HomeLayoutInput): HomeLayout {
     };
   }
 
-  // Portrait layout: Top bar -> Logo -> Tagline -> Hero -> Primary CTA -> Levels + Practice -> CampaignProgressCard
+  // Portrait layout: Top bar -> Logo -> Hero -> Primary CTA -> Levels + Practice -> CampaignProgressCard
   const isShortPortrait = effectiveH < 700;
   const isUltraShortPortrait = effectiveH < 540;
   const centerX = contentBounds.centerX;
@@ -245,17 +219,14 @@ export function calculateHomeLayout(input: HomeLayoutInput): HomeLayout {
       ? Math.min(0.74, controlWidth / 390)
       : Math.min(0.96, controlWidth / 390);
   const logoHeight = Math.round(108 * logoScale);
-  const showTagline = !isUltraShortPortrait;
-  const taglineH = showTagline ? (isShortPortrait ? 20 : 24) : 0;
   const primaryH = isUltraShortPortrait ? 52 : isShortPortrait ? 58 : 72;
   const secondaryH = isUltraShortPortrait ? 44 : isShortPortrait ? 46 : 52;
   const secondaryGap = isUltraShortPortrait ? Dimens.Space8 : Dimens.Space12;
   const secondaryW = Math.floor((controlWidth - secondaryGap) / 2);
   const progressH = isUltraShortPortrait ? 66 : isShortPortrait ? 80 : 94;
 
-  const gap1 = showTagline ? (isShortPortrait ? 4 : 8) : 0; // logo -> tagline
-  const gap2 = isUltraShortPortrait ? 6 : isShortPortrait ? 10 : 16; // tagline -> hero
-  const gap3 = isUltraShortPortrait ? 8 : isShortPortrait ? 12 : 20; // hero -> primary
+  const gapLogoToHero = isUltraShortPortrait ? 6 : isShortPortrait ? 10 : 16; // logo -> hero
+  const gapHeroToPrimary = isUltraShortPortrait ? 8 : isShortPortrait ? 12 : 20; // hero -> primary
   const gap4 = isUltraShortPortrait ? 8 : isShortPortrait ? 10 : 12; // primary -> secondary
   const gap5 = isUltraShortPortrait ? 8 : isShortPortrait ? 10 : 16; // secondary -> progress
 
@@ -263,8 +234,8 @@ export function calculateHomeLayout(input: HomeLayoutInput): HomeLayout {
   const availableVertical = Math.max(240, bottomLimit - (topBarBottom + topClearance));
 
   const controlsOnlyHeight =
-    logoHeight + gap1 + taglineH + gap3 + primaryH + gap4 + secondaryH + gap5 + progressH;
-  const remainingForHero = availableVertical - (controlsOnlyHeight + gap2);
+    logoHeight + gapHeroToPrimary + primaryH + gap4 + secondaryH + gap5 + progressH;
+  const remainingForHero = availableVertical - (controlsOnlyHeight + gapLogoToHero);
 
   const heroVisible = remainingForHero >= 64;
   const heroHeight = heroVisible
@@ -277,19 +248,18 @@ export function calculateHomeLayout(input: HomeLayoutInput): HomeLayout {
       )
     : 54;
 
-  const totalBlockH = controlsOnlyHeight + (heroVisible ? gap2 + heroHeight : 0);
+  const totalBlockH = controlsOnlyHeight + (heroVisible ? gapLogoToHero + heroHeight : 0);
   const startY = Math.round(
     topBarBottom + topClearance + Math.max(0, (availableVertical - totalBlockH) / 2),
   );
 
   const logoY = Math.round(startY + logoHeight / 2);
-  const taglineY = Math.round(startY + logoHeight + gap1 + taglineH / 2);
   const heroY = heroVisible
-    ? Math.round(startY + logoHeight + gap1 + taglineH + gap2 + heroHeight / 2)
-    : Math.round(startY + logoHeight + gap1 + taglineH);
+    ? Math.round(startY + logoHeight + gapLogoToHero + heroHeight / 2)
+    : Math.round(startY + logoHeight);
   const primaryY = heroVisible
-    ? Math.round(heroY + heroHeight / 2 + gap3 + primaryH / 2)
-    : Math.round(startY + logoHeight + gap1 + taglineH + gap3 + primaryH / 2);
+    ? Math.round(heroY + heroHeight / 2 + gapHeroToPrimary + primaryH / 2)
+    : Math.round(startY + logoHeight + gapHeroToPrimary + primaryH / 2);
   const secondaryY = Math.round(primaryY + primaryH / 2 + gap4 + secondaryH / 2);
   const progressY = Math.round(secondaryY + secondaryH / 2 + gap5 + progressH / 2);
 
@@ -300,11 +270,6 @@ export function calculateHomeLayout(input: HomeLayoutInput): HomeLayout {
     profile,
     isCompact,
     contentBounds,
-    publisher: {
-      x: contentBounds.x + padX + Dimens.Space4,
-      y: settingsY,
-      visible: true,
-    },
     settings: {
       x: settingsX,
       y: settingsY,
@@ -315,12 +280,6 @@ export function calculateHomeLayout(input: HomeLayoutInput): HomeLayout {
       y: logoY,
       scale: logoScale,
       height: logoHeight,
-    },
-    tagline: {
-      x: centerX,
-      y: taglineY,
-      maxWidth: controlWidth,
-      visible: showTagline,
     },
     hero: {
       x: centerX,

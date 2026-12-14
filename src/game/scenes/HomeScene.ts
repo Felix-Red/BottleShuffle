@@ -3,7 +3,6 @@ import { HOME_CONFIG } from '../../config/HomeConfig';
 import {
   Colors,
   createGameTheme,
-  createTextStyle,
   hexToNumber,
   IconButton,
   Modal,
@@ -11,7 +10,6 @@ import {
   MotionEasings,
   OutlineButton,
   resolveMotionDuration,
-  Typography,
   type GameTheme,
 } from '../../design-system';
 import type { GamePlatform, Unsubscribe } from '../../platform/contracts/GamePlatform';
@@ -72,10 +70,8 @@ export class HomeScene extends Phaser.Scene {
   private navigator?: PhaserSceneNavigator;
 
   private background?: GameBackground;
-  private publisherText?: Phaser.GameObjects.Text;
   private settingsButton?: IconButton;
   private logo?: GameLogo;
-  private taglineText?: Phaser.GameObjects.Text;
   private hero?: HomeHero;
   private continueButton?: ContinueButton;
   private levelsButton?: OutlineButton;
@@ -167,18 +163,6 @@ export class HomeScene extends Phaser.Scene {
 
     this.background = new GameBackground(this, { depth: -10 });
 
-    this.publisherText = this.add
-      .text(
-        0,
-        0,
-        HOME_CONFIG.publisherLabel,
-        createTextStyle(Typography.LabelSmall, {
-          color: Colors.Text.Disabled,
-          scale: 0.86,
-        }),
-      )
-      .setOrigin(0, 0.5);
-
     this.settingsButton = new IconButton(this, {
       icon: 'settings',
       variant: 'surface',
@@ -190,18 +174,6 @@ export class HomeScene extends Phaser.Scene {
     });
 
     this.logo = new GameLogo(this, { theme: this.theme });
-
-    this.taglineText = this.add
-      .text(
-        0,
-        0,
-        HOME_CONFIG.tagline,
-        createTextStyle(Typography.BodyMedium, {
-          color: Colors.Text.Secondary,
-          align: 'center',
-        }),
-      )
-      .setOrigin(0.5);
 
     this.hero = new HomeHero(this, { theme: this.theme });
 
@@ -420,17 +392,10 @@ export class HomeScene extends Phaser.Scene {
       ...(safeArea !== undefined ? { safeArea } : {}),
     });
 
-    this.publisherText?.setPosition(layout.publisher.x, layout.publisher.y);
-    this.publisherText?.setVisible(layout.publisher.visible);
-
     this.settingsButton?.setPosition(layout.settings.x, layout.settings.y);
 
     this.logo?.setPosition(layout.logo.x, layout.logo.y);
     this.logo?.setTargetScale(layout.logo.scale);
-
-    this.taglineText?.setPosition(layout.tagline.x, layout.tagline.y);
-    this.taglineText?.setVisible(layout.tagline.visible);
-    this.taglineText?.setWordWrapWidth(layout.tagline.maxWidth, true);
 
     this.hero?.applyBounds(layout.hero);
 
@@ -465,8 +430,7 @@ export class HomeScene extends Phaser.Scene {
       return;
     }
 
-    const targets: (Phaser.GameObjects.Container | Phaser.GameObjects.Text | undefined)[] = [
-      this.taglineText,
+    const targets: (Phaser.GameObjects.Container | undefined)[] = [
       this.hero,
       this.continueButton,
       this.levelsButton,
@@ -496,7 +460,6 @@ export class HomeScene extends Phaser.Scene {
     }
     this.entranceTweens = [];
 
-    this.taglineText?.setAlpha(1);
     this.hero?.setAlpha(1);
     this.continueButton?.setAlpha(1);
     this.levelsButton?.setAlpha(1);
@@ -621,10 +584,8 @@ export class HomeScene extends Phaser.Scene {
 
     this.hero?.stopAmbient();
     this.background = undefined;
-    this.publisherText = undefined;
     this.settingsButton = undefined;
     this.logo = undefined;
-    this.taglineText = undefined;
     this.hero = undefined;
     this.continueButton = undefined;
     this.levelsButton = undefined;

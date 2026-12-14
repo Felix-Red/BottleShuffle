@@ -7,7 +7,6 @@ export const APP_METADATA = {
   campaignCatalogVersion: CAMPAIGN_CATALOG_VERSION,
   buildLabel: `Release Candidate · v${APP_VERSION}`,
   statusLabel: 'Engine initialised',
-  studioLabel: 'CROWDARCADE',
   containerId: 'game-container',
 } as const;
 

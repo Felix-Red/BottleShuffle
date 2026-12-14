@@ -57,6 +57,7 @@ describe('HomeLayout', () => {
 
       const settingsBottom = layout.settings.y + layout.settings.size / 2;
       const logoTop = layout.logo.y - layout.logo.height / 2;
+      const logoBottom = layout.logo.y + layout.logo.height / 2;
       const heroTop = layout.hero.y - layout.hero.height / 2;
       const heroBottom = layout.hero.y + layout.hero.height / 2;
       const primaryTop = layout.primaryButton.y - layout.primaryButton.height / 2;
@@ -67,7 +68,7 @@ describe('HomeLayout', () => {
       const progBottom = layout.progressCard.y + layout.progressCard.height / 2;
 
       expect(logoTop).toBeGreaterThanOrEqual(settingsBottom);
-      expect(heroTop).toBeGreaterThan(layout.tagline.y);
+      expect(heroTop).toBeGreaterThan(logoBottom);
       expect(primaryTop).toBeGreaterThanOrEqual(heroBottom);
       expect(secTop).toBeGreaterThanOrEqual(primaryBottom);
       expect(progTop).toBeGreaterThanOrEqual(secBottom);
