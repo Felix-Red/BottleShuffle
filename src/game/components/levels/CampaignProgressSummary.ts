@@ -23,7 +23,7 @@ export interface CampaignProgressSummaryConfig {
 
 /**
  * Compact header pill showing aggregate campaign progress (trophy icon + completed / total
- * + optional progress bar). Never displays unimplemented star or score totals.
+ * + optional progress bar).
  */
 export class CampaignProgressSummary extends Phaser.GameObjects.Container {
   private theme: GameTheme;
@@ -33,8 +33,6 @@ export class CampaignProgressSummary extends Phaser.GameObjects.Container {
 
   private completed = 0;
   private total = 1;
-  private earnedStars = 0;
-  private maxStars = 0;
   private isComplete = false;
 
   private readonly surfaceGraphics: Phaser.GameObjects.Graphics;
@@ -83,23 +81,10 @@ export class CampaignProgressSummary extends Phaser.GameObjects.Container {
     scene.add.existing(this);
   }
 
-  public setProgress(
-    completed: number,
-    total: number,
-    isComplete: boolean,
-    animate = false,
-    earnedStars?: number,
-    maxStars?: number,
-  ): this {
+  public setProgress(completed: number, total: number, isComplete: boolean, animate = false): this {
     this.completed = Math.max(0, completed);
     this.total = Math.max(1, total);
     this.isComplete = isComplete;
-    if (earnedStars !== undefined) {
-      this.earnedStars = Math.max(0, earnedStars);
-    }
-    if (maxStars !== undefined) {
-      this.maxStars = Math.max(0, maxStars);
-    }
     this.countText.setColor(isComplete ? Colors.Semantic.Success : Colors.Text.Primary);
     this.progressBar.setFillColor(isComplete ? Colors.Semantic.Success : Colors.Brand.Primary);
     this.progressBar.setProgress(this.completed, this.total, animate);
@@ -140,9 +125,8 @@ export class CampaignProgressSummary extends Phaser.GameObjects.Container {
     this.iconGraphics.clear();
     drawIcon(this.iconGraphics, 'trophy', leftX, 0, 18, iconColor);
 
-    const showStarsText = this.maxStars > 0 && this.pillWidth >= 142;
     const baseText = `${String(this.completed)}/${String(this.total)}`;
-    this.countText.setText(showStarsText ? `${baseText}  ★ ${String(this.earnedStars)}` : baseText);
+    this.countText.setText(baseText);
     this.countText.setPosition(leftX + 16, 0);
 
     const textRightEdge = leftX + 16 + this.countText.width;

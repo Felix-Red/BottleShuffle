@@ -1,9 +1,4 @@
-import {
-  MAX_STARS_PER_LEVEL,
-  type CampaignAchievementSummary,
-  type CampaignProgress,
-  type LevelCatalog,
-} from '../../core';
+import type { CampaignAchievementSummary, CampaignProgress, LevelCatalog } from '../../core';
 import { HOME_CONFIG } from '../../config/HomeConfig';
 import type {
   HomeFocusTarget,
@@ -36,9 +31,6 @@ export function mapHomeViewState(options: MapHomeViewStateOptions): HomeViewStat
   const isCampaignComplete = campaignProgress.isComplete;
   const completedCount = campaignProgress.completedLevels;
   const totalCount = campaignProgress.totalLevels;
-  const totalEarnedStars = campaignAchievementSummary?.totalEarnedStars ?? 0;
-  const maxAvailableStars =
-    campaignAchievementSummary?.maxAvailableStars ?? totalCount * MAX_STARS_PER_LEVEL;
   const totalBestScore = campaignAchievementSummary?.totalBestScore ?? 0;
 
   let playerStatus: HomePlayerStatus;
@@ -87,8 +79,6 @@ export function mapHomeViewState(options: MapHomeViewStateOptions): HomeViewStat
     recommendedChapterOrder,
     completedLevelCount: completedCount,
     totalLevelCount: totalCount,
-    totalEarnedStars,
-    maxAvailableStars,
     totalBestScore,
     completionPercentage: campaignProgress.completionPercentage,
     isCampaignComplete,

@@ -1,6 +1,5 @@
 import type { ChapterId, LevelId } from '../levels/LevelId';
 import type { PersonalBestComparison } from '../models/PersonalBestResult';
-import type { EarnedStarRating } from '../models/StarRating';
 import type { ProgressionState } from './ProgressionState';
 
 export type ProgressionEvent =
@@ -13,7 +12,6 @@ export type ProgressionEvent =
       readonly moveCount: number;
       readonly elapsedMs: number;
       readonly score?: number;
-      readonly starRating?: EarnedStarRating;
     }
   | {
       readonly type: 'LEVEL_UNLOCKED';
@@ -27,11 +25,9 @@ export type ProgressionEvent =
       readonly improvedMoves: boolean;
       readonly improvedTime: boolean;
       readonly improvedScore: boolean;
-      readonly improvedStars: boolean;
       readonly bestMoveCount: number;
       readonly bestElapsedMs: number;
       readonly bestScore?: number;
-      readonly bestStarRating?: EarnedStarRating;
     }
   | {
       readonly type: 'CHAPTER_COMPLETED';
@@ -51,7 +47,6 @@ export type ProgressionRejectionReason =
   | 'INVALID_MOVE_COUNT'
   | 'INVALID_ELAPSED_TIME'
   | 'INVALID_SCORE'
-  | 'INVALID_STAR_RATING'
   | 'INACTIVE_ATTEMPT'
   | 'LEVEL_MISMATCH';
 
@@ -61,7 +56,6 @@ export interface RecordCompletionInput {
   readonly moveCount: number;
   readonly elapsedMs: number;
   readonly score?: number;
-  readonly starRating?: EarnedStarRating;
   readonly scoringPolicyVersion?: number;
 }
 

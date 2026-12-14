@@ -8,7 +8,6 @@ import { SemanticShapes } from '../../tokens/Shapes';
 import { createTextStyle, Typography } from '../../tokens/Typography';
 import { drawIcon } from '../common/IconGraphic';
 import { drawElevatedSurface } from '../common/SurfaceRenderer';
-import { StarRating } from '../indicators/StarRating';
 
 export type LevelCardStatus = 'locked' | 'unlocked' | 'completed' | 'current';
 
@@ -19,8 +18,6 @@ export interface LevelCardConfig {
   readonly height?: number;
   readonly levelNumber: number;
   readonly metaText?: string;
-  readonly stars?: number;
-  readonly showStars?: boolean;
   readonly status?: LevelCardStatus;
   readonly selected?: boolean;
   readonly focused?: boolean;
@@ -38,7 +35,6 @@ export class LevelCard extends Phaser.GameObjects.Container {
   private status: LevelCardStatus;
   private selected: boolean;
   private focused: boolean;
-  private showStars: boolean;
   private accentColor?: string;
   private onSelectCallback?: (levelNumber: number) => void;
   private onLockedSelectCallback?: (levelNumber: number) => void;
@@ -51,7 +47,6 @@ export class LevelCard extends Phaser.GameObjects.Container {
   private readonly numberText: Phaser.GameObjects.Text;
   private readonly badgeText: Phaser.GameObjects.Text;
   private readonly metaLabelText: Phaser.GameObjects.Text;
-  private readonly starRating: StarRating;
   private metaLabelValue: string;
   private readonly hitZone: Phaser.GameObjects.Zone;
   private activeTween?: Phaser.Tweens.Tween;
@@ -67,7 +62,6 @@ export class LevelCard extends Phaser.GameObjects.Container {
     this.status = config.status ?? 'unlocked';
     this.selected = config.selected ?? false;
     this.focused = config.focused ?? false;
-    this.showStars = config.showStars ?? config.stars !== undefined;
     this.metaLabelValue = config.metaText ?? '';
     this.accentColor = config.accentColor;
     this.onSelectCallback = config.onSelect;
@@ -117,16 +111,6 @@ export class LevelCard extends Phaser.GameObjects.Container {
       )
       .setOrigin(0.5);
 
-    this.starRating = new StarRating(scene, {
-      x: 0,
-      y: this.cardHeight / 2 - Dimens.Space24,
-      rating: config.stars ?? 0,
-      maxStars: 3,
-      starSize: 18,
-      spacing: Dimens.Space4,
-      theme: this.theme,
-    });
-
     this.hitZone = scene.add
       .zone(
         0,
@@ -143,7 +127,6 @@ export class LevelCard extends Phaser.GameObjects.Container {
       this.numberText,
       this.badgeText,
       this.metaLabelText,
-      this.starRating,
       this.hitZone,
     ]);
 
@@ -155,28 +138,13 @@ export class LevelCard extends Phaser.GameObjects.Container {
     scene.add.existing(this);
   }
 
-  public setLevelState(status: LevelCardStatus, stars?: number, showStars?: boolean): this {
+  public setLevelState(status: LevelCardStatus): this {
     this.status = status;
-    if (showStars !== undefined) {
-      this.showStars = showStars;
-    }
-    if (stars !== undefined) {
-      this.starRating.setRating(stars, false);
-    }
     this.hovered = false;
     this.pressed = false;
     this.updateInteractivity();
     this.refreshVisuals();
     this.syncRecommendedPulse();
-    return this;
-  }
-
-  public setShowStars(showStars: boolean): this {
-    if (this.showStars === showStars) {
-      return this;
-    }
-    this.showStars = showStars;
-    this.refreshVisuals();
     return this;
   }
 
@@ -248,7 +216,6 @@ export class LevelCard extends Phaser.GameObjects.Container {
 
   public setTheme(theme: GameTheme): this {
     this.theme = theme;
-    this.starRating.setTheme(theme);
     this.syncRecommendedPulse();
     return this;
   }
@@ -463,7 +430,6 @@ export class LevelCard extends Phaser.GameObjects.Container {
 
     if (isLocked) {
       this.badgeText.setVisible(false);
-      this.starRating.setVisible(false);
       this.numberText.setColor(Colors.Text.Disabled);
       this.numberText.setAlpha(0.75);
       this.numberText.setPosition(
@@ -510,44 +476,32 @@ export class LevelCard extends Phaser.GameObjects.Container {
           0.95,
         );
       }
-      this.starRating.setVisible(false);
       return;
     }
 
     this.badgeText.setVisible(false);
 
-    if (this.showStars) {
-      this.numberText.setPosition(0, hasMeta ? -20 : -12);
-      fitMetaWidth();
-      this.metaLabelText.setColor(Colors.Text.Secondary);
-      this.metaLabelText.setPosition(0, isCompactCard ? 3 : 4);
-      this.starRating.setVisible(true);
-      this.starRating.setPosition(0, this.cardHeight / 2 - (isCompactCard ? 14 : 18));
-    } else {
-      this.numberText.setPosition(0, hasMeta ? -10 : isCompleted ? -6 : 0);
-      fitMetaWidth();
-      this.metaLabelText.setColor(Colors.Text.Secondary);
-      this.metaLabelText.setPosition(0, this.cardHeight / 2 - (isCompactCard ? 13 : 17));
-      this.starRating.setVisible(false);
-    }
+    this.numberText.setPosition(0, hasMeta ? -10 : isCompleted ? -6 : 0);
+    fitMetaWidth();
+    this.metaLabelText.setColor(Colors.Text.Secondary);
+    this.metaLabelText.setPosition(0, this.cardHeight / 2 - (isCompactCard ? 13 : 17));
 
     if (isCompleted) {
-      const checkY = this.showStars
+      const checkX = hasMeta ? this.cardWidth / 2 - Dimens.Space16 : 0;
+      const checkY = hasMeta
         ? -this.cardHeight / 2 + Dimens.Space16
         : this.cardHeight / 2 - (isCompactCard ? 16 : 20);
-      const checkX = this.showStars ? this.cardWidth / 2 - Dimens.Space16 : 0;
+      const badgeRadius = hasMeta ? (isCompactCard ? 8 : 9) : isCompactCard ? 10 : 12;
 
-      if (!this.showStars) {
-        this.iconGraphics.fillStyle(hexToNumber(Colors.Semantic.Success), 0.16);
-        this.iconGraphics.fillCircle(checkX, checkY, isCompactCard ? 10 : 12);
-      }
+      this.iconGraphics.fillStyle(hexToNumber(Colors.Semantic.Success), 0.16);
+      this.iconGraphics.fillCircle(checkX, checkY, badgeRadius);
 
       drawIcon(
         this.iconGraphics,
         'check',
         checkX,
         checkY,
-        isCompactCard ? 12 : 14,
+        hasMeta ? (isCompactCard ? 10 : 12) : isCompactCard ? 12 : 14,
         Colors.Semantic.Success,
       );
     }

@@ -57,7 +57,7 @@ describe('SettingsController navigation, capabilities, and reset isolation', () 
     settingsService.dispose();
   });
 
-  it('resets ONLY settings preferences and never erases campaign progression or stars', () => {
+  it('resets ONLY settings preferences and never erases campaign progression or scores', () => {
     const progression = new ProgressionController();
     const attempt = progression.beginCampaignAttempt('level-001');
     if (attempt.accepted) {
@@ -67,7 +67,6 @@ describe('SettingsController navigation, capabilities, and reset isolation', () 
         moveCount: 2,
         elapsedMs: 10000,
         score: 1000,
-        starRating: 3,
         scoringPolicyVersion: 1,
       });
     }
@@ -97,9 +96,9 @@ describe('SettingsController navigation, capabilities, and reset isolation', () 
     expect(settingsService.getSettings().vibrationEnabled).toBe(false);
     expect(settingsService.getSettings().motionPreference).toBe('system');
 
-    // Campaign progression and stars are 100% preserved
+    // Campaign progression and best scores are 100% preserved
     expect(progression.getCampaignProgress().completedLevels).toBe(1);
-    expect(progression.getCampaignAchievementSummary().totalEarnedStars).toBe(3);
+    expect(progression.getCampaignAchievementSummary().totalBestScore).toBe(1000);
 
     controller.dispose();
     motionPreference.dispose();

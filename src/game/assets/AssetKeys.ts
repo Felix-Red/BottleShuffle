@@ -45,7 +45,6 @@ export const AUDIO_ASSET_KEYS = {
   SFX_MATCH_DECREASE: 'audio:sfx:match-decrease',
   SFX_MATCH_UNCHANGED: 'audio:sfx:match-unchanged',
   SFX_LEVEL_UNLOCK: 'audio:sfx:level-unlock',
-  SFX_STAR_REVEAL: 'audio:sfx:star-reveal',
   SFX_VICTORY: 'audio:sfx:victory',
   SFX_TUTORIAL_COMPLETE: 'audio:sfx:tutorial-complete',
 } as const;

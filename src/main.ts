@@ -3,7 +3,6 @@ import { createGameConfig } from './config/gameConfig';
 import { resolveMonetizationConfig } from './config/MonetizationConfig';
 import {
   calculateScoreBreakdown,
-  calculateStarRating,
   formatLevelId,
   isDifficultyId,
   type TutorialStageId,
@@ -156,14 +155,12 @@ function applyDevHomeFixture(progressionController: ProgressionController, fixtu
         actualMoves: moveCount,
         minimumRequiredSwaps: minSwaps,
       });
-      const starRating = calculateStarRating(minSwaps, moveCount);
       progressionController.completeActiveAttempt({
         attemptId: attempt.attempt.attemptId,
         levelId,
         moveCount,
         elapsedMs: 12000 + n * 1500,
         score: breakdown.totalScore,
-        starRating,
         scoringPolicyVersion: breakdown.scoringPolicyVersion,
       });
     }
@@ -171,9 +168,9 @@ function applyDevHomeFixture(progressionController: ProgressionController, fixtu
 }
 
 const VALID_DEV_VICTORY_PRESETS: readonly DevVictoryPreviewKind[] = [
-  '3star',
-  '2star',
-  '1star',
+  'perfect',
+  'great',
+  'solved',
   'practice',
   'chapter',
   'campaign',

@@ -103,7 +103,6 @@ export { StatCard, type StatCardConfig } from './components/cards/StatCard';
 export {
   normalizeMatchState,
   normalizeProgress,
-  normalizeStarCount,
   type NormalizedMatchState,
   type NormalizedProgress,
 } from './components/indicators/indicatorMath';
@@ -113,7 +112,6 @@ export {
   type ProgressBarVariant,
 } from './components/indicators/ProgressBar';
 export { MatchCounter, type MatchCounterConfig } from './components/indicators/MatchCounter';
-export { StarRating, type StarRatingConfig } from './components/indicators/StarRating';
 export {
   LoadingIndicator,
   type LoadingIndicatorConfig,

@@ -1,6 +1,5 @@
 import {
   calculateScoreBreakdown,
-  calculateStarRating,
   createDefaultSaveData,
   CURRENT_SAVE_SCHEMA_VERSION,
   freezeSaveData,
@@ -27,7 +26,6 @@ export function createPartialCampaignSaveFixture(): SaveData {
           bestMoveCount: 2,
           bestElapsedMs: 14200,
           bestScore: 1000,
-          bestStarRating: 3,
           scoringPolicyVersion: 1,
         },
         'level-002': {
@@ -35,7 +33,6 @@ export function createPartialCampaignSaveFixture(): SaveData {
           bestMoveCount: 4,
           bestElapsedMs: 24800,
           bestScore: 860,
-          bestStarRating: 2,
           scoringPolicyVersion: 1,
         },
       },
@@ -67,14 +64,12 @@ export function createFull50LevelCampaignSaveFixture(): SaveData {
       actualMoves: moves,
       minimumRequiredSwaps: minSwaps,
     });
-    const stars = calculateStarRating(minSwaps, moves);
 
     completedLevels[level.id] = {
       completionCount: 1 + (level.levelNumber % 4),
       bestMoveCount: moves,
       bestElapsedMs: 12000 + level.levelNumber * 1250,
       bestScore: breakdown.totalScore,
-      bestStarRating: stars,
       scoringPolicyVersion: breakdown.scoringPolicyVersion,
     };
   }

@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   calculateScoreBreakdown,
-  calculateStarRating,
   createDefaultSaveData,
   generateLevelPuzzle,
   getDefaultLevelCatalog,
@@ -177,7 +176,7 @@ describe('YouTube Playables end-to-end platform integration journeys', () => {
     platform.dispose();
   });
 
-  it('Journey 2: Existing cloud progress restores stars, personal bests, unlocks, settings, and tutorial without duplicate events', async () => {
+  it('Journey 2: Existing cloud progress restores personal bests, unlocks, settings, and tutorial without duplicate events', async () => {
     const base = createDefaultSaveData({ updatedAt: '2026-11-27T10:00:00.000Z' });
     const seededPayload = serializeSaveData({
       ...base,
@@ -197,7 +196,6 @@ describe('YouTube Playables end-to-end platform integration journeys', () => {
             bestMoveCount: 2,
             bestElapsedMs: 9500,
             bestScore: 1500,
-            bestStarRating: 3,
             scoringPolicyVersion: 1,
           },
         },
@@ -232,8 +230,8 @@ describe('YouTube Playables end-to-end platform integration journeys', () => {
 
     expect(progression.getLevelStatus('level-001')).toBe('completed');
     expect(progression.getLevelStatus('level-002')).toBe('unlocked');
-    expect(progression.getCompletionRecord('level-001')?.bestStarRating).toBe(3);
     expect(progression.getCompletionRecord('level-001')?.bestScore).toBe(1500);
+    expect(progression.getCompletionRecord('level-001')?.bestMoveCount).toBe(2);
     expect(settings.getSettings().musicEnabled).toBe(false);
     expect(settings.getSettings().motionPreference).toBe('reduced');
     expect(tutorial.shouldOfferFirstTimeTutorial()).toBe(false);
@@ -532,7 +530,6 @@ describe('YouTube Playables end-to-end platform integration journeys', () => {
         moveCount: 2,
         elapsedMs: 7000,
         score: bd.totalScore,
-        starRating: calculateStarRating(2, 2),
         scoringPolicyVersion: bd.scoringPolicyVersion,
       });
     }

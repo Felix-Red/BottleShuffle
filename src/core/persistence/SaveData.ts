@@ -1,6 +1,5 @@
 import type { LevelId } from '../levels/LevelId';
 import type { ChallengeIntroMode } from '../models/ChallengeMode';
-import type { EarnedStarRating } from '../models/StarRating';
 import type { MotionPreference } from '../settings/MotionPreference';
 import type { SaveMetadata } from './SaveMetadata';
 import type { CURRENT_SAVE_SCHEMA_VERSION, SAVE_GAME_ID } from './SaveSchemaVersion';
@@ -16,7 +15,6 @@ export interface PersistedLevelRecord {
   readonly bestMoveCount: number;
   readonly bestElapsedMs: number;
   readonly bestScore?: number;
-  readonly bestStarRating?: EarnedStarRating;
   readonly scoringPolicyVersion?: number;
 }
 

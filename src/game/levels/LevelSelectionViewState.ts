@@ -1,11 +1,4 @@
-import type {
-  ChallengeMode,
-  ChapterId,
-  DifficultyId,
-  EarnedStarRating,
-  LevelId,
-  LevelStatus,
-} from '../../core';
+import type { ChallengeMode, ChapterId, DifficultyId, LevelId, LevelStatus } from '../../core';
 import type { ChapterViewState } from './ChapterViewState';
 import type { LevelCardViewState } from './LevelCardViewState';
 
@@ -30,7 +23,6 @@ export interface LevelPreviewViewState {
   readonly completionCount: number;
   readonly bestMoveCount: number | null;
   readonly bestElapsedMs: number | null;
-  readonly bestStarRating: EarnedStarRating | null;
   readonly bestScore: number | null;
   readonly formattedBestScore: string | null;
   readonly formattedBestTime: string | null;
@@ -44,8 +36,6 @@ export interface LevelPreviewViewState {
 export interface LevelSelectionViewState {
   readonly totalCampaignLevels: number;
   readonly completedCampaignLevels: number;
-  readonly totalEarnedStars: number;
-  readonly maxAvailableStars: number;
   readonly totalBestScore: number;
   readonly campaignCompletionPercentage: number;
   readonly isCampaignComplete: boolean;

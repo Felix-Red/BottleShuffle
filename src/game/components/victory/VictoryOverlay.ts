@@ -13,11 +13,9 @@ import {
   resolveMotionDuration,
   SemanticShapes,
   Shapes,
-  StarRating,
   Typography,
   type GameTheme,
 } from '../../../design-system';
-import { StarRevealAnimator } from '../../animations/victory/StarRevealAnimator';
 import { computeVictoryLayout, type VictoryLayoutMetrics } from '../../layout/VictoryLayout';
 import type { PartialSafeAreaInsets } from '../../layout/ViewportMetrics';
 import type { VictoryViewState } from '../../victory/VictoryViewState';
@@ -31,8 +29,6 @@ export interface VictoryOverlayCallbacks {
   readonly onReplay: (viewState: VictoryViewState) => void;
   readonly onLevels: (viewState: VictoryViewState) => void;
   readonly onHome: (viewState: VictoryViewState) => void;
-  readonly onStarRevealed?: (starIndex: number) => void;
-  readonly onReducedMotionStarsPresented?: (earnedStars: number) => void;
 }
 
 export interface VictoryOverlayConfig {
@@ -48,8 +44,8 @@ interface SecondaryActionSpec {
 
 /**
  * Production Victory overlay presented over the dimmed completed gameplay board.
- * Coordinates sequential star reveal, score count-up, attempt statistics,
- * personal-best indicator, progression milestones, and immediate navigation actions.
+ * Coordinates score count-up, attempt statistics, personal-best indicator,
+ * progression milestones, and immediate navigation actions.
  */
 export class VictoryOverlay {
   private readonly scene: Phaser.Scene;
@@ -62,8 +58,6 @@ export class VictoryOverlay {
   private panelGraphics?: Phaser.GameObjects.Graphics;
   private optimalPillGraphics?: Phaser.GameObjects.Graphics;
   private completionLabelText?: Phaser.GameObjects.Text;
-  private starRating?: StarRating;
-  private starAnimator?: StarRevealAnimator;
   private titleText?: Phaser.GameObjects.Text;
   private optimalBadgeText?: Phaser.GameObjects.Text;
   private scoreDisplay?: ScoreDisplay;
@@ -133,15 +127,6 @@ export class VictoryOverlay {
       )
       .setOrigin(0.5);
 
-    this.starRating = new StarRating(this.scene, {
-      rating: animate && !this.theme.reducedMotion ? 0 : viewState.earnedStars,
-      maxStars: 3,
-      starSize: 44,
-      spacing: 12,
-      theme: this.theme,
-    });
-    this.starAnimator = new StarRevealAnimator(this.scene, this.starRating, this.panelContainer);
-
     this.titleText = this.scene.add
       .text(
         0,
@@ -203,7 +188,6 @@ export class VictoryOverlay {
 
     this.panelContainer.add([
       this.completionLabelText,
-      this.starRating,
       this.titleText,
       this.optimalBadgeText,
       this.scoreDisplay,
@@ -242,17 +226,9 @@ export class VictoryOverlay {
         ease: MotionEasings.EaseOut,
       });
 
-      this.starAnimator.play(viewState.earnedStars, {
-        reducedMotion: this.theme.reducedMotion,
-        ...(this.callbacks.onStarRevealed !== undefined
-          ? { onStarRevealed: this.callbacks.onStarRevealed }
-          : {}),
-      });
       this.scoreDisplay.revealScore(viewState.totalScore, true);
     } else {
-      this.starRating.setRating(viewState.earnedStars, false);
       this.scoreDisplay.setScoreImmediate(viewState.totalScore);
-      this.callbacks.onReducedMotionStarsPresented?.(viewState.earnedStars);
     }
   }
 
@@ -285,11 +261,6 @@ export class VictoryOverlay {
     this.drawPanelSurface(layout, viewState);
 
     this.completionLabelText?.setPosition(layout.labelPosition.x, layout.labelPosition.y);
-
-    if (this.starRating !== undefined) {
-      this.starRating.setPosition(layout.starsPosition.x, layout.starsPosition.y);
-      this.starRating.setStarSize(layout.starSize, layout.starSpacing);
-    }
 
     if (this.titleText !== undefined) {
       this.titleText.setPosition(layout.titlePosition.x, layout.titlePosition.y);
@@ -357,7 +328,6 @@ export class VictoryOverlay {
 
   public setTheme(theme: GameTheme): void {
     this.theme = theme;
-    this.starRating?.setTheme(theme);
     this.scoreDisplay?.setTheme(theme);
     this.primaryButton?.setTheme(theme);
     for (const btn of this.secondaryButtons) {
@@ -370,7 +340,6 @@ export class VictoryOverlay {
       this.entranceTween.stop();
       this.entranceTween = undefined;
     }
-    this.starAnimator?.cancel();
     this.scoreDisplay?.cancelAnimation();
   }
 
@@ -456,7 +425,7 @@ export class VictoryOverlay {
       {
         label: 'Efficiency',
         value: viewState.formattedEfficiency,
-        highlight: viewState.earnedStars === 3,
+        highlight: viewState.performanceTier === 'perfect',
       },
       {
         label: 'Time',
@@ -509,9 +478,9 @@ export class VictoryOverlay {
     }
 
     const accentColor =
-      viewState.campaignCompletion !== null || viewState.earnedStars === 3
+      viewState.campaignCompletion !== null || viewState.performanceTier === 'perfect'
         ? Colors.Brand.Secondary
-        : viewState.earnedStars === 2
+        : viewState.performanceTier === 'great'
           ? Colors.Brand.PrimaryLight
           : Colors.Semantic.Success;
 
@@ -572,8 +541,6 @@ export class VictoryOverlay {
       this.entranceTween.stop();
       this.entranceTween = undefined;
     }
-    this.starAnimator?.destroy();
-    this.starAnimator = undefined;
     this.scoreDisplay?.destroy();
     this.scoreDisplay = undefined;
     this.root?.destroy(true);
@@ -583,7 +550,6 @@ export class VictoryOverlay {
     this.panelGraphics = undefined;
     this.optimalPillGraphics = undefined;
     this.completionLabelText = undefined;
-    this.starRating = undefined;
     this.titleText = undefined;
     this.optimalBadgeText = undefined;
     this.personalBestIndicator = undefined;

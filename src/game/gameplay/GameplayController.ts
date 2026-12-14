@@ -1058,7 +1058,7 @@ export class GameplayController {
 
     this.failureCommitted = true;
 
-    // Abandon active campaign attempt so failed attempts NEVER award stars, scores, or unlocks
+    // Abandon active campaign attempt so failed attempts NEVER award scores or unlocks
     // and NEVER mutate existing completion records.
     if (this.campaignAttemptId !== null) {
       this.progressionController?.abandonActiveAttempt(this.campaignAttemptId);
@@ -1183,7 +1183,6 @@ export class GameplayController {
         moveCount: attemptResult.actualMoves,
         elapsedMs: attemptResult.elapsedMs,
         score: attemptResult.totalScore,
-        starRating: attemptResult.starRating,
         scoringPolicyVersion: attemptResult.scoringPolicyVersion,
       });
 
@@ -1203,12 +1202,6 @@ export class GameplayController {
       scoredMode === 'campaign' && this.progressionController !== undefined
         ? this.progressionController.getCampaignAchievementSummary()
         : null;
-    const chapterStarSummary =
-      scoredMode === 'campaign' &&
-      this.progressionController !== undefined &&
-      this.chapterId !== null
-        ? (this.progressionController.getChapterStarSummary(this.chapterId) ?? null)
-        : null;
 
     this.latestVictoryState = mapVictoryViewState({
       attemptResult,
@@ -1220,7 +1213,6 @@ export class GameplayController {
       progressionEvents,
       personalBest,
       campaignSummary,
-      chapterStarSummary,
       catalog: this.progressionController?.getCatalog() ?? null,
     });
   }

@@ -1,7 +1,6 @@
 import { ProgressionError } from '../errors/ProgressionError';
 import type { LevelCatalog } from '../levels/LevelCatalog';
 import type { LevelId } from '../levels/LevelId';
-import { isEarnedStarRating } from '../models/StarRating';
 import type { CompletionRecord } from './CompletionRecord';
 import type { ProgressionRejectionReason, RecordCompletionInput } from './ProgressionEvent';
 import {
@@ -58,10 +57,6 @@ export function validateCompletionInput(
 
   if (input.score !== undefined && (!Number.isInteger(input.score) || input.score < 1)) {
     return 'INVALID_SCORE';
-  }
-
-  if (input.starRating !== undefined && !isEarnedStarRating(input.starRating)) {
-    return 'INVALID_STAR_RATING';
   }
 
   if (recentAttemptIds.includes(input.attemptId.trim())) {
@@ -128,9 +123,6 @@ export function validateProgressionState(
         (!Number.isInteger(record.bestScore) || record.bestScore < 1)
       ) {
         errors.push(`Invalid bestScore for level "${key}": ${String(record.bestScore)}.`);
-      }
-      if (record.bestStarRating !== undefined && !isEarnedStarRating(record.bestStarRating)) {
-        errors.push(`Invalid bestStarRating for level "${key}": ${String(record.bestStarRating)}.`);
       }
       if (
         record.scoringPolicyVersion !== undefined &&

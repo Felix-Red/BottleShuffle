@@ -24,7 +24,6 @@ import {
   resolveMotionDuration,
   SecondaryButton,
   SemanticShapes,
-  StarRating,
   StatCard,
   TextButton,
   Toast,
@@ -75,7 +74,6 @@ export class ComponentShowcaseScene extends Phaser.Scene {
   private matchCount = 3;
   private readonly matchTotal = 10;
   private progressValue = 60;
-  private starValue = 2;
   private soundEnabled = true;
   private musicEnabled = true;
   private reducedMotion = false;
@@ -761,13 +759,12 @@ export class ComponentShowcaseScene extends Phaser.Scene {
     const levelSpecs: readonly {
       readonly num: number;
       readonly status: 'completed' | 'current' | 'unlocked' | 'locked';
-      readonly stars: number;
     }[] = [
-      { num: 1, status: 'completed', stars: 3 },
-      { num: 2, status: 'completed', stars: 2 },
-      { num: 3, status: 'current', stars: 0 },
-      { num: 4, status: 'unlocked', stars: 0 },
-      { num: 5, status: 'locked', stars: 0 },
+      { num: 1, status: 'completed' },
+      { num: 2, status: 'completed' },
+      { num: 3, status: 'current' },
+      { num: 4, status: 'unlocked' },
+      { num: 5, status: 'locked' },
     ];
 
     levelSpecs.forEach((spec, idx) => {
@@ -781,7 +778,6 @@ export class ComponentShowcaseScene extends Phaser.Scene {
         y,
         levelNumber: spec.num,
         status: spec.status,
-        stars: spec.stars,
         theme: this.theme,
         onSelect: (levelNum) => {
           this.toast?.show({
@@ -910,7 +906,7 @@ export class ComponentShowcaseScene extends Phaser.Scene {
     });
     stage.add([matchMinus, matchPlus, preset0, preset7, preset10]);
 
-    // Progress bars + Stars + Loading
+    // Progress bars + Loading
     const rightColX = portrait ? 0 : 255;
     const progCardY = portrait ? -35 : -138;
     const progCard = new GameCard(this, {
@@ -988,7 +984,7 @@ export class ComponentShowcaseScene extends Phaser.Scene {
     progCard.addContent([progTitle, continuousBar, segmentedBar, progDec, progInc]);
     stage.add(progCard);
 
-    // StarRating & LoadingIndicator card
+    // LoadingIndicator card
     const lowerLeftCard = new GameCard(this, {
       x: portrait ? 0 : -255,
       y: portrait ? 132 : 120,
@@ -998,46 +994,23 @@ export class ComponentShowcaseScene extends Phaser.Scene {
       theme: this.theme,
     });
 
-    const starRating = new StarRating(this, {
-      x: portrait ? -110 : -115,
-      y: portrait ? -18 : -32,
-      rating: this.starValue,
-      starSize: 32,
-      spacing: Dimens.Space8,
-      theme: this.theme,
-    });
-
-    const cycleStars = new OutlineButton(this, {
-      x: portrait ? -110 : -115,
-      y: portrait ? 28 : 42,
-      width: 170,
-      height: 44,
-      label: `Stars: ${String(this.starValue)} / 3`,
-      theme: this.theme,
-      onClick: () => {
-        this.starValue = (this.starValue + 1) % 4;
-        starRating.setRating(this.starValue, true);
-        cycleStars.setLabel(`Stars: ${String(this.starValue)} / 3`);
-      },
-    });
-
     const spinner = new LoadingIndicator(this, {
-      x: portrait ? 120 : 120,
-      y: portrait ? -18 : -32,
-      radius: 20,
+      x: 0,
+      y: portrait ? -16 : -22,
+      radius: 22,
       theme: this.theme,
     });
 
     const spinnerLabel = this.add
       .text(
-        portrait ? 120 : 120,
-        portrait ? 28 : 42,
+        0,
+        portrait ? 26 : 34,
         'LoadingIndicator',
         createTextStyle(Typography.LabelSmall, { color: Colors.Text.Secondary }),
       )
       .setOrigin(0.5);
 
-    lowerLeftCard.addContent([starRating, cycleStars, spinner, spinnerLabel]);
+    lowerLeftCard.addContent([spinner, spinnerLabel]);
     stage.add(lowerLeftCard);
 
     // Toggle switches card

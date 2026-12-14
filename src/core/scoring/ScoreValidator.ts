@@ -18,16 +18,16 @@ export function assertValidScoringConfig(config: ScoringConfig): void {
       `Invalid minimumAwardedScore: ${String(config.minimumAwardedScore)}.`,
     );
   }
-  if (!Number.isInteger(config.threeStarExtraMoves) || config.threeStarExtraMoves < 0) {
+  if (!Number.isInteger(config.perfectTierExtraMoves) || config.perfectTierExtraMoves < 0) {
     throw new GameError(
       'INVALID_SCORING_INPUT',
-      `Invalid threeStarExtraMoves: ${String(config.threeStarExtraMoves)}.`,
+      `Invalid perfectTierExtraMoves: ${String(config.perfectTierExtraMoves)}.`,
     );
   }
-  if (!Number.isFinite(config.twoStarMoveMultiplier) || config.twoStarMoveMultiplier < 1) {
+  if (!Number.isFinite(config.greatTierMoveMultiplier) || config.greatTierMoveMultiplier < 1) {
     throw new GameError(
       'INVALID_SCORING_INPUT',
-      `Invalid twoStarMoveMultiplier: ${String(config.twoStarMoveMultiplier)}.`,
+      `Invalid greatTierMoveMultiplier: ${String(config.greatTierMoveMultiplier)}.`,
     );
   }
 }

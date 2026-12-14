@@ -298,7 +298,7 @@ export class AudioShowcaseScene extends Phaser.Scene {
       .text(
         0,
         0,
-        'SOUND EFFECTS CATALOGUE (13 ESSENTIAL ASSETS)',
+        'SOUND EFFECTS CATALOGUE (12 ESSENTIAL ASSETS)',
         createTextStyle(Typography.LabelSmall, { color: Colors.Text.Secondary }),
       )
       .setOrigin(0, 0.5);
@@ -551,7 +551,7 @@ export class AudioShowcaseScene extends Phaser.Scene {
     const innerPad = 14;
     const innerW = w - innerPad * 2;
     this.sfxHeading?.setText(
-      compact ? 'SOUND EFFECTS (13 ASSETS)' : 'SOUND EFFECTS CATALOGUE (13 ESSENTIAL ASSETS)',
+      compact ? 'SOUND EFFECTS (12 ASSETS)' : 'SOUND EFFECTS CATALOGUE (12 ESSENTIAL ASSETS)',
     );
     this.sfxHeading?.setPosition(x + innerPad, y + 20);
 

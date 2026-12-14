@@ -23,8 +23,8 @@ export interface VictoryMilestoneData {
 
 /**
  * Renders the single highest-priority progression milestone on the Victory screen:
- *   1. Campaign Completion Panel (Shuffle Master! + full summary + optional Perfect Campaign)
- *   2. Chapter Completion Banner (Chapter stars + next chapter preview)
+ *   1. Campaign Completion Panel (Shuffle Master! + total best score summary)
+ *   2. Chapter Completion Banner (Chapter cleared + next chapter preview)
  *   3. Level Unlock Banner (Next level unlocked)
  * Prevents overlapping or competing banners.
  */
@@ -149,11 +149,8 @@ export class VictoryMilestoneBanner extends Phaser.GameObjects.Container {
     this.bgGraphics.lineStyle(1.8, hexToNumber(Colors.Brand.Secondary), 0.85);
     this.bgGraphics.strokeRoundedRect(-halfW, -halfH, this.boxWidth, this.boxHeight, Shapes.Medium);
 
-    const headingLine = info.isPerfectCampaign
-      ? `${VICTORY_CONFIG.copy.perfectCampaignBadge}  •  ${String(info.completedLevels)}/${String(info.totalLevels)} Levels`
-      : `All ${String(info.completedLevels)}/${String(info.totalLevels)} Campaign Levels Solved!`;
-
-    const summaryLine = `★ ${String(info.totalEarnedStars)}/${String(info.maxAvailableStars)}  •  Score ${info.formattedTotalBestScore}  •  3★ ${String(info.threeStarCount)}/${String(info.totalLevels)}`;
+    const headingLine = `All ${String(info.completedLevels)}/${String(info.totalLevels)} Campaign Levels Solved!`;
+    const summaryLine = `Total Best Score: ${info.formattedTotalBestScore}`;
 
     this.headingText.setColor(Colors.Brand.Secondary);
     this.headingText.setStyle(
@@ -182,7 +179,7 @@ export class VictoryMilestoneBanner extends Phaser.GameObjects.Container {
     this.subtitleText.setPosition(0, isTight ? 11 : 12);
     this.subtitleText.setVisible(true);
 
-    if (!isTight && !info.isPerfectCampaign) {
+    if (!isTight) {
       this.badgeText.setVisible(true);
       this.badgeText.setColor(Colors.Text.Secondary);
       this.badgeText.setText(VICTORY_CONFIG.copy.campaignCompleteMessage);
@@ -201,7 +198,7 @@ export class VictoryMilestoneBanner extends Phaser.GameObjects.Container {
     this.bgGraphics.lineStyle(1.5, hexToNumber(Colors.Brand.PrimaryLight), 0.8);
     this.bgGraphics.strokeRoundedRect(-halfW, -halfH, this.boxWidth, this.boxHeight, Shapes.Medium);
 
-    const heading = `${info.chapterName} Complete  •  ★ ${String(info.earnedStars)}/${String(info.maxStars)}`;
+    const heading = `${info.chapterName} Complete!`;
     const nextLine =
       info.nextChapterName !== null
         ? info.nextChapterBottleCount !== null

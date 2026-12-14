@@ -3,9 +3,11 @@ import type { LevelDefinition } from '../levels/LevelDefinition';
 import { getDefaultLevelCatalog } from '../levels/LevelFactory';
 import type { ChapterId, LevelId } from '../levels/LevelId';
 import { comparePersonalBest } from '../models/PersonalBestResult';
-import { MAX_STARS_PER_LEVEL } from '../models/StarRating';
 import { SCORING_POLICY_VERSION } from '../scoring/ScoringConfig';
-import type { CampaignAchievementSummary, ChapterStarSummary } from './CampaignAchievementSummary';
+import type {
+  CampaignAchievementSummary,
+  ChapterAchievementSummary,
+} from './CampaignAchievementSummary';
 import type { CompletionRecord } from './CompletionRecord';
 import type {
   ProgressionEvent,
@@ -27,7 +29,16 @@ import { assertValidProgressionState, validateCompletionInput } from './Progress
 function freezeProgressionState(state: ProgressionState): ProgressionState {
   const frozenRecords: Record<LevelId, CompletionRecord> = {};
   for (const [id, rec] of Object.entries(state.completedLevels)) {
-    frozenRecords[id] = Object.freeze({ ...rec });
+    frozenRecords[id] = Object.freeze({
+      levelId: rec.levelId,
+      completionCount: rec.completionCount,
+      bestMoveCount: rec.bestMoveCount,
+      bestElapsedMs: rec.bestElapsedMs,
+      ...(rec.bestScore !== undefined ? { bestScore: rec.bestScore } : {}),
+      ...(rec.scoringPolicyVersion !== undefined
+        ? { scoringPolicyVersion: rec.scoringPolicyVersion }
+        : {}),
+    });
   }
   return Object.freeze({
     schemaVersion: state.schemaVersion,
@@ -229,9 +240,8 @@ export class ProgressionEngine {
   }
 
   /**
-   * Computes aggregate campaign star counts, best score totals (for comparable scoring
-   * policy versions), and rating distribution dynamically from LevelCatalog.
-   * Never fabricates stars for historical completion records without star data.
+   * Computes aggregate campaign completion counts and best score totals (for comparable
+   * scoring policy versions) dynamically from LevelCatalog.
    */
   public getCampaignAchievementSummary(
     state: ProgressionState,
@@ -239,14 +249,9 @@ export class ProgressionEngine {
   ): CampaignAchievementSummary {
     const allLevels = this.catalog.getAllLevels();
     const totalLevels = allLevels.length;
-    const maxAvailableStars = totalLevels * MAX_STARS_PER_LEVEL;
 
     let completedLevels = 0;
-    let totalEarnedStars = 0;
     let totalBestScore = 0;
-    let threeStarCount = 0;
-    let twoStarCount = 0;
-    let oneStarCount = 0;
 
     for (const level of allLevels) {
       const record = state.completedLevels[level.id];
@@ -254,17 +259,6 @@ export class ProgressionEngine {
         continue;
       }
       completedLevels += 1;
-
-      if (record.bestStarRating !== undefined) {
-        totalEarnedStars += record.bestStarRating;
-        if (record.bestStarRating === 3) {
-          threeStarCount += 1;
-        } else if (record.bestStarRating === 2) {
-          twoStarCount += 1;
-        } else {
-          oneStarCount += 1;
-        }
-      }
 
       if (
         record.bestScore !== undefined &&
@@ -276,34 +270,27 @@ export class ProgressionEngine {
     }
 
     const isCampaignComplete = totalLevels > 0 && completedLevels === totalLevels;
-    const isPerfectCampaign = isCampaignComplete && threeStarCount === totalLevels;
 
     return Object.freeze({
       completedLevels,
       totalLevels,
-      totalEarnedStars,
-      maxAvailableStars,
       totalBestScore,
-      threeStarCount,
-      twoStarCount,
-      oneStarCount,
       isCampaignComplete,
-      isPerfectCampaign,
     });
   }
 
-  public getChapterStarSummary(
+  public getChapterAchievementSummary(
     state: ProgressionState,
     chapterId: ChapterId,
     expectedPolicyVersion = SCORING_POLICY_VERSION,
-  ): ChapterStarSummary | undefined {
+  ): ChapterAchievementSummary | undefined {
     const chapter = this.catalog.getChapterById(chapterId);
     if (chapter === undefined) {
       return undefined;
     }
 
     const levels = this.catalog.getLevelsByChapter(chapter.id);
-    let earnedStars = 0;
+    let completedLevels = 0;
     let totalBestScore = 0;
 
     for (const level of levels) {
@@ -311,9 +298,7 @@ export class ProgressionEngine {
       if (record === undefined) {
         continue;
       }
-      if (record.bestStarRating !== undefined) {
-        earnedStars += record.bestStarRating;
-      }
+      completedLevels += 1;
       if (
         record.bestScore !== undefined &&
         (record.scoringPolicyVersion === undefined ||
@@ -325,8 +310,8 @@ export class ProgressionEngine {
 
     return Object.freeze({
       chapterId: chapter.id,
-      earnedStars,
-      maxStars: levels.length * MAX_STARS_PER_LEVEL,
+      completedLevels,
+      totalLevels: levels.length,
       totalBestScore,
     });
   }
@@ -388,7 +373,6 @@ export class ProgressionEngine {
       moveCount: input.moveCount,
       elapsedMs: normalizedElapsedMs,
       ...(input.score !== undefined ? { score: input.score } : {}),
-      ...(input.starRating !== undefined ? { starRating: input.starRating } : {}),
     });
     const firstTime = personalBest.isFirstCompletion;
 
@@ -401,7 +385,6 @@ export class ProgressionEngine {
       bestMoveCount: personalBest.bestMoves,
       bestElapsedMs: personalBest.bestElapsedMs,
       ...(personalBest.bestScore !== null ? { bestScore: personalBest.bestScore } : {}),
-      ...(personalBest.bestStars !== null ? { bestStarRating: personalBest.bestStars } : {}),
       ...(resolvedPolicyVersion !== undefined
         ? { scoringPolicyVersion: resolvedPolicyVersion }
         : {}),
@@ -433,7 +416,6 @@ export class ProgressionEngine {
         moveCount: input.moveCount,
         elapsedMs: normalizedElapsedMs,
         ...(input.score !== undefined ? { score: input.score } : {}),
-        ...(input.starRating !== undefined ? { starRating: input.starRating } : {}),
       }),
     ];
 
@@ -490,13 +472,9 @@ export class ProgressionEngine {
           improvedMoves: personalBest.improvedMoves,
           improvedTime: personalBest.improvedTime,
           improvedScore: personalBest.improvedScore,
-          improvedStars: personalBest.improvedStars,
           bestMoveCount: nextRecord.bestMoveCount,
           bestElapsedMs: nextRecord.bestElapsedMs,
           ...(nextRecord.bestScore !== undefined ? { bestScore: nextRecord.bestScore } : {}),
-          ...(nextRecord.bestStarRating !== undefined
-            ? { bestStarRating: nextRecord.bestStarRating }
-            : {}),
         }),
       );
     }

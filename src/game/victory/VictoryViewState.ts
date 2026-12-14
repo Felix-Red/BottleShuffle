@@ -2,8 +2,8 @@ import type {
   AttemptResult,
   CampaignAchievementSummary,
   ChapterId,
-  EarnedStarRating,
   LevelId,
+  PerformanceTier,
   PersonalBestComparison,
   ScoredGameplayMode,
 } from '../../core';
@@ -19,8 +19,6 @@ export interface VictoryLevelUnlockInfo {
 export interface VictoryChapterCompletionInfo {
   readonly chapterId: ChapterId;
   readonly chapterName: string;
-  readonly earnedStars: number;
-  readonly maxStars: number;
   readonly nextChapterName: string | null;
   readonly nextChapterDifficulty: string | null;
   readonly nextChapterBottleCount: number | null;
@@ -29,12 +27,8 @@ export interface VictoryChapterCompletionInfo {
 export interface VictoryCampaignCompletionInfo {
   readonly completedLevels: number;
   readonly totalLevels: number;
-  readonly totalEarnedStars: number;
-  readonly maxAvailableStars: number;
   readonly totalBestScore: number;
   readonly formattedTotalBestScore: string;
-  readonly threeStarCount: number;
-  readonly isPerfectCampaign: boolean;
 }
 
 export interface VictoryPersonalBestBadge {
@@ -52,7 +46,7 @@ export interface VictoryViewState {
   readonly attemptResult: AttemptResult;
   readonly completionLabel: string;
   readonly title: string;
-  readonly earnedStars: EarnedStarRating;
+  readonly performanceTier: PerformanceTier;
   readonly isOptimalSolution: boolean;
   readonly totalScore: number;
   readonly formattedScore: string;

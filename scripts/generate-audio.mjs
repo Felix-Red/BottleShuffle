@@ -326,17 +326,6 @@ function synthLevelUnlock() {
   return [buf];
 }
 
-function synthStarReveal() {
-  const dur = 0.28;
-  const buf = new Float32Array(Math.floor(dur * SAMPLE_RATE));
-  // Crystalline bell chime (C6 + gentle octave sparkle) that scales cleanly across pitch rates
-  addGlassNote(buf, 0.0, midiToFreq(84), 0.25, 0.78);
-  addGlassNote(buf, 0.012, midiToFreq(91), 0.18, 0.3);
-  applyEdgeFades([buf], 0.002, 0.03);
-  normalize([buf], 0.72);
-  return [buf];
-}
-
 function synthVictory() {
   const dur = 0.96;
   const buf = new Float32Array(Math.floor(dur * SAMPLE_RATE));
@@ -535,7 +524,6 @@ function main() {
     { name: 'match-decrease', dir: SFX_DIR, bitrate: 96000, synth: synthMatchDecrease },
     { name: 'match-unchanged', dir: SFX_DIR, bitrate: 96000, synth: synthMatchUnchanged },
     { name: 'level-unlock', dir: SFX_DIR, bitrate: 96000, synth: synthLevelUnlock },
-    { name: 'star-reveal', dir: SFX_DIR, bitrate: 96000, synth: synthStarReveal },
     { name: 'victory', dir: SFX_DIR, bitrate: 96000, synth: synthVictory },
     { name: 'tutorial-complete', dir: SFX_DIR, bitrate: 96000, synth: synthTutorialComplete },
     { name: 'menu-theme', dir: MUSIC_DIR, bitrate: 112000, synth: synthMenuTheme },

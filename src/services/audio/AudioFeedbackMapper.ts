@@ -47,15 +47,6 @@ export function mapMatchDeltaToFeedback(
 }
 
 /**
- * Computes gently escalating playback rate for earned Victory star reveals (0-based index).
- */
-export function computeStarRevealRate(starIndex: number): number {
-  const rates = AUDIO_CONFIG.starRevealPitchRates;
-  const clampedIndex = Math.max(0, Math.min(rates.length - 1, Math.floor(starIndex)));
-  return rates[clampedIndex] ?? 1;
-}
-
-/**
  * Computes subtle pitch variation for bottle selection from a random unit value [0, 1].
  * Strictly independent of bottle identity or secret target correctness.
  */

@@ -67,7 +67,7 @@ Zero counts, chapter names, or level limits are hardcoded; appending levels to `
 ## 7. Testing & Known Limitations
 
 - **Unit & Integration Tests:** `tests/unit/home/HomeViewStateMapper.test.ts`, `HomeController.test.ts`, `HomeLayout.test.ts`, and `tests/integration/HomeNavigation.test.ts` verify all three player states, catalogue expansion, duplicate-tap blocking, error recovery, non-overlapping layouts across 6 viewport sizes, practice isolation, and shared motion preferences.
-- **Known limitations:** Final Settings/Pause menu (Task 13), audio assets (Task 14), persistent save storage (Task 15 — including tutorial completion and scoring persistence), and YouTube Playables SDK integration remain deferred to subsequent tasks. First-time players pressing **PLAY** enter the interactive tutorial (Task 11) via `SceneNavigator` before launching Level 1, and `CampaignProgressCard` now displays live earned/max stars (`★ earned / max`) from `CampaignAchievementSummary` (Task 12).
+- **Known limitations:** First-time players pressing **PLAY** enter the interactive tutorial (Task 11) via `SceneNavigator` before launching Level 1, and `CampaignProgressCard` displays live campaign level completion counts (`completed / total`), progress bar, and current chapter caption.
 
 ## Task 13 Update — Shared Production Settings Overlay
 

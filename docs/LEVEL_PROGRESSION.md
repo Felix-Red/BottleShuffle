@@ -73,11 +73,11 @@ Chapter display names are presentation metadata; permanent identity uses stable 
 - **Initial State:** Level 1 unlocked (`prerequisiteLevelId === null`), Levels 2–50 locked, `0/50 (0%)`, recommended next level = Level 1.
 - **Sequential Unlocking:** Solving level `N` marks `N` completed and unlocks `N + 1` (including across chapter boundaries `8->9`, `16->17`, `24->25`, `32->33`, `40->41`). Completing Level 50 emits `CAMPAIGN_COMPLETED`.
 - **Failed Attempts Never Award or Revoke Progress:** Running out of time (`time_expired`) or moves (`moves_exhausted`) transitions `GameEngine` to `'failed'`, abandons the active attempt in `ProgressionController`, never unlocks levels, never awards stars or scores, and never overwrites previously earned stars or personal best records.
-- **Completion Records (`CompletionRecord`):** Stores `levelId`, `completionCount`, `bestMoveCount`, `bestElapsedMs`, and optional `bestScore`, `bestStarRating`, and `scoringPolicyVersion`. Metrics are tracked independently; worse replays never weaken existing bests.
+- **Completion Records (`CompletionRecord`):** Stores `levelId`, `completionCount`, `bestMoveCount`, `bestElapsedMs`, and optional `bestScore` and `scoringPolicyVersion`. Metrics are tracked independently; worse replays never weaken existing bests.
 - **Deterministic Events (`ProgressionEvent`):**
   - First-time completion: `LEVEL_COMPLETED` -> `LEVEL_UNLOCKED` -> `CHAPTER_COMPLETED` -> `CAMPAIGN_COMPLETED` (when applicable).
   - Replay completion: `LEVEL_COMPLETED` (`firstTime: false`) -> `LEVEL_RECORD_IMPROVED` (if any metric improved).
-- **Derived Progress:** `getRecommendedNextLevel`, `getChapterProgress`, `getChapterStarSummary`, `getCampaignProgress`, and `getCampaignAchievementSummary` compute all totals dynamically against `catalog.getTotalLevelCount()` (`maxAvailableStars = totalLevels * 3`).
+- **Derived Progress:** `getRecommendedNextLevel`, `getChapterProgress`, `getChapterAchievementSummary`, `getCampaignProgress`, and `getCampaignAchievementSummary` compute all totals dynamically against `catalog.getTotalLevelCount()`.
 
 ---
 

@@ -88,7 +88,6 @@ function unlockUpTo(progression: ProgressionController, count: number): void {
         moveCount: 3,
         elapsedMs: 12_000,
         score: 1000,
-        starRating: 3,
         scoringPolicyVersion: 1,
       });
     }
@@ -380,7 +379,7 @@ describe('Countdown Clock, Race Safety, Lifecycle Suspension & Challenge Intros'
     const progression = new ProgressionController();
     unlockUpTo(progression, 8); // Level 9 unlocked, Level 10 locked
 
-    // First verify failed new level does NOT unlock Level 10 or award stars
+    // First verify failed new level does NOT unlock Level 10 or award scores
     const timedController = new GameplayController({
       sceneData: { mode: 'campaign', levelId: 'level-009' },
       progressionController: progression,
@@ -414,7 +413,7 @@ describe('Countdown Clock, Race Safety, Lifecycle Suspension & Challenge Intros'
     const savedRecordBeforeFail = progression.getCompletionRecord('level-009');
     timedController.dispose();
 
-    // Replaying completed Level 9 and failing must NEVER erase earned stars or completion record
+    // Replaying completed Level 9 and failing must NEVER erase best scores or completion record
     const replayFail = new GameplayController({
       sceneData: { mode: 'campaign', levelId: 'level-009' },
       progressionController: progression,

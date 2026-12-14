@@ -7,7 +7,6 @@ export interface AudioMixConfig {
   readonly maxConcurrentSfx: number;
   readonly maxConcurrentSameSfx: number;
   readonly defaultUiCooldownMs: number;
-  readonly starRevealPitchRates: readonly [number, number, number];
   readonly selectPitchRange: { readonly min: number; readonly max: number };
   /**
    * Neutral (zero-delta) swaps already have tactile swap-whoosh and landing-tap audio.
@@ -30,7 +29,6 @@ export const AUDIO_CONFIG: AudioMixConfig = Object.freeze({
   maxConcurrentSfx: 6,
   maxConcurrentSameSfx: 2,
   defaultUiCooldownMs: 60,
-  starRevealPitchRates: [1.0, 1.12, 1.26] as const,
   selectPitchRange: Object.freeze({ min: 0.96, max: 1.04 }),
   playMatchUnchangedSound: false,
 });

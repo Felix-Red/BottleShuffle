@@ -2,7 +2,6 @@ import type { LevelCatalog } from '../levels/LevelCatalog';
 import { getDefaultLevelCatalog } from '../levels/LevelFactory';
 import type { LevelId } from '../levels/LevelId';
 import { isChallengeIntroMode, type ChallengeIntroMode } from '../models/ChallengeMode';
-import { isEarnedStarRating } from '../models/StarRating';
 import { isMotionPreference } from '../settings/MotionPreference';
 import { createDefaultGameSettings } from '../settings/SettingsDefaults';
 import type {
@@ -124,10 +123,8 @@ function validateSingleLevelRecord(
     errors.push(`Invalid bestScore for "${levelId}".`);
   }
 
-  const bestStarRating = raw.bestStarRating;
-  if (bestStarRating !== undefined && !isEarnedStarRating(bestStarRating)) {
-    errors.push(`Invalid bestStarRating for "${levelId}".`);
-  }
+  // Legacy `bestStarRating` fields from older v2 saves are intentionally ignored on load
+  // so existing player records remain backwards-compatible without repair warnings.
 
   const scoringPolicyVersion = raw.scoringPolicyVersion;
   if (
@@ -149,7 +146,6 @@ function validateSingleLevelRecord(
       bestMoveCount: bestMoveCount as number,
       bestElapsedMs: Math.round(bestElapsedMs as number),
       ...(typeof bestScore === 'number' ? { bestScore } : {}),
-      ...(isEarnedStarRating(bestStarRating) ? { bestStarRating } : {}),
       ...(typeof scoringPolicyVersion === 'number' ? { scoringPolicyVersion } : {}),
     }),
     errors: [],

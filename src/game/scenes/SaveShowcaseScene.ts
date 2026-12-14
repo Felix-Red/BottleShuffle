@@ -1,11 +1,6 @@
 import Phaser from 'phaser';
 import { PERSISTENCE_CONFIG } from '../../config/PersistenceConfig';
-import {
-  calculateScoreBreakdown,
-  calculateStarRating,
-  CURRENT_SAVE_SCHEMA_VERSION,
-  SAVE_GAME_ID,
-} from '../../core';
+import { calculateScoreBreakdown, CURRENT_SAVE_SCHEMA_VERSION, SAVE_GAME_ID } from '../../core';
 import {
   Colors,
   createGameTheme,
@@ -48,7 +43,6 @@ const VALID_SAMPLE_FIXTURE = JSON.stringify({
         bestMoveCount: 2,
         bestElapsedMs: 14200,
         bestScore: 1000,
-        bestStarRating: 3,
         scoringPolicyVersion: 1,
       },
       'level-002': {
@@ -56,7 +50,6 @@ const VALID_SAMPLE_FIXTURE = JSON.stringify({
         bestMoveCount: 4,
         bestElapsedMs: 24800,
         bestScore: 860,
-        bestStarRating: 2,
         scoringPolicyVersion: 1,
       },
     },
@@ -86,7 +79,6 @@ const PARTIALLY_INVALID_FIXTURE = JSON.stringify({
         bestMoveCount: 2,
         bestElapsedMs: 12000,
         bestScore: 1000,
-        bestStarRating: 3,
         scoringPolicyVersion: 1,
       },
     },
@@ -412,19 +404,15 @@ export class SaveShowcaseScene extends Phaser.Scene {
       actualMoves: minSwaps,
       minimumRequiredSwaps: minSwaps,
     });
-    const stars = calculateStarRating(minSwaps, minSwaps);
     this.progression.completeActiveAttempt({
       attemptId: begin.attempt.attemptId,
       levelId: level.id,
       moveCount: minSwaps,
       elapsedMs: 14500,
       score: breakdown.totalScore,
-      starRating: stars,
       scoringPolicyVersion: breakdown.scoringPolicyVersion,
     });
-    this.recordEvent(
-      `Completed ${level.id} (${String(stars)}★, ${String(breakdown.totalScore)} pts)`,
-    );
+    this.recordEvent(`Completed ${level.id} (${String(breakdown.totalScore)} pts)`);
   }
 
   private recordEvent(message: string): void {
@@ -456,7 +444,7 @@ export class SaveShowcaseScene extends Phaser.Scene {
       `Schema Version: v${String(snapshot.schemaVersion)}   |   Auto-Write Blocked: ${snapshot.autoWriteBlocked ? 'YES' : 'NO'}`,
       `Revision: ${String(snapshot.currentRevision)} (Last Saved: ${String(snapshot.lastSavedRevision)})   |   Unsaved: ${snapshot.hasUnsavedChanges ? 'YES' : 'NO'}`,
       `Serialized Size: ${String(preview.bytes)} B (${budgetPct}% of 32 KiB)   |   Writes: ${String(writeCount)}`,
-      `Campaign: ${String(summary.completedLevels)}/${String(summary.totalLevels)} levels   |   Stars: ${String(summary.totalEarnedStars)}/${String(summary.maxAvailableStars)}`,
+      `Campaign: ${String(summary.completedLevels)}/${String(summary.totalLevels)} levels   |   Total Best Score: ${String(summary.totalBestScore)}`,
       `Settings: Music ${settings.musicEnabled ? 'ON' : 'OFF'} · SFX ${settings.soundEffectsEnabled ? 'ON' : 'OFF'} · Vib ${settings.vibrationEnabled ? 'ON' : 'OFF'} · Motion ${settings.motionPreference}`,
       `Tutorial: ${this.tutorial.getStatus()}   |   Last Saved At: ${snapshot.lastSavedAt ?? 'Never'}`,
     ];

@@ -10,7 +10,6 @@ function buildFixtureSave(completedCount: number, musicEnabled = true): string {
       bestMoveCount: number;
       bestElapsedMs: number;
       bestScore: number;
-      bestStarRating: 1 | 2 | 3;
       scoringPolicyVersion: number;
     }
   > = {};
@@ -22,7 +21,6 @@ function buildFixtureSave(completedCount: number, musicEnabled = true): string {
       bestMoveCount: 3,
       bestElapsedMs: 14_000 + n * 200,
       bestScore: 1000,
-      bestStarRating: 3,
       scoringPolicyVersion: 1,
     };
   }

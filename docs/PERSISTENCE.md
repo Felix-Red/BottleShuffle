@@ -12,7 +12,7 @@ Persistence follows strict Dependency Inversion and separation of concerns:
   - `SaveSchemaVersion.ts` (`CURRENT_SAVE_SCHEMA_VERSION = 2`, `MIN_SUPPORTED_SAVE_SCHEMA_VERSION = 1`, `CURRENT_CAMPAIGN_CATALOG_VERSION = '2.0.0'`, `SAVE_GAME_ID = 'bottle-shuffle'`)
   - `SaveData.ts`, `SaveMetadata.ts`, `SaveError.ts`, `SaveValidationResult.ts`
   - `SaveDataFactory.ts` (delegates to `createDefaultGameSettings()`)
-  - `SaveDataValidator.ts` (reuses `LevelCatalog`, `isEarnedStarRating`, `isMotionPreference`, `CHALLENGE_INTRO_MODES`, enforces campaign prerequisite consistency, validates `campaignCatalogVersion`, and rejects unsafe prototype keys)
+  - `SaveDataValidator.ts` (reuses `LevelCatalog`, `isMotionPreference`, `CHALLENGE_INTRO_MODES`, enforces campaign prerequisite consistency, validates `campaignCatalogVersion`, ignores legacy `bestStarRating` fields on older v2 saves for backwards compatibility, and rejects unsafe prototype keys)
   - Zero imports from Phaser, browser globals, `localStorage`, or `ytgame`.
 - **Platform Storage Boundary (`src/platform/`):**
   - `contracts/SaveStorage.ts`: Asynchronous platform-independent `SaveStorage` contract (`load`, `save`, `isAvailable`, optional `remove`, optional `onExternalChange`).
@@ -51,7 +51,6 @@ Persistence follows strict Dependency Inversion and separation of concerns:
         "bestMoveCount": 1,
         "bestElapsedMs": 8200,
         "bestScore": 1000,
-        "bestStarRating": 3,
         "scoringPolicyVersion": 1
       },
       "level-002": {
@@ -59,7 +58,6 @@ Persistence follows strict Dependency Inversion and separation of concerns:
         "bestMoveCount": 4,
         "bestElapsedMs": 18800,
         "bestScore": 938,
-        "bestStarRating": 3,
         "scoringPolicyVersion": 1
       }
     },
@@ -93,7 +91,7 @@ Because Bottle Shuffle has **not been publicly released** (only internal pre-rel
 
 ### Persisted vs Non-Persisted Data
 
-- **Persisted:** Completed level records (`completionCount`, `bestMoveCount`, `bestElapsedMs`, optional `bestScore`, `bestStarRating`, `scoringPolicyVersion`), `lastPlayedLevelId`, player settings (`musicEnabled`, `soundEffectsEnabled`, `vibrationEnabled`, `motionPreference`), tutorial onboarding state (`status`: `'not_seen' | 'completed' | 'skipped'` + consistent `completed` boolean), `seenChallengeIntros` (unique subset of `'timed' | 'limited_moves' | 'combined'`), and metadata (`schemaVersion`, `campaignCatalogVersion`, `gameId`, `revision`, `updatedAt`).
+- **Persisted:** Completed level records (`completionCount`, `bestMoveCount`, `bestElapsedMs`, optional `bestScore`, `scoringPolicyVersion`), `lastPlayedLevelId`, player settings (`musicEnabled`, `soundEffectsEnabled`, `vibrationEnabled`, `motionPreference`), tutorial onboarding state (`status`: `'not_seen' | 'completed' | 'skipped'` + consistent `completed` boolean), `seenChallengeIntros` (unique subset of `'timed' | 'limited_moves' | 'combined'`), and metadata (`schemaVersion`, `campaignCatalogVersion`, `gameId`, `revision`, `updatedAt`). Legacy `bestStarRating` fields from older v2 saves are accepted and silently omitted on write.
 - **Derived (never persisted):** Unlocked levels, unlocked chapters, chapter/campaign percentages, total earned stars, total best score, recommended next level, campaign/perfect completion flags. All are derived dynamically by `ProgressionEngine` from `LevelCatalog` + `completedLevels`.
 - **Never persisted:** Phaser objects, textures, animations, audio instances, listeners, active modals, temporary bottle selection, static `LevelCatalog`, hidden target sequences, RNG internals, Practice mode results, **failed attempts**, or **unfinished gameplay attempts**.
 

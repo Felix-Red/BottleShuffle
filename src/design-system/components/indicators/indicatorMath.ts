@@ -41,11 +41,3 @@ export function normalizeMatchState(matched: number, total: number): NormalizedM
     formatted: `${String(safeMatched)}/${String(safeTotal)}`,
   };
 }
-
-export function normalizeStarCount(rating: number, maxStars = 3): number {
-  const safeMax = Number.isFinite(maxStars) ? Math.max(1, Math.floor(maxStars)) : 3;
-  if (!Number.isFinite(rating)) {
-    return 0;
-  }
-  return Math.min(safeMax, Math.max(0, Math.round(rating)));
-}
